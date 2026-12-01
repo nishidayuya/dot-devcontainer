@@ -84,15 +84,15 @@ jobs:
       - name: Prepare environment
         run: |
           # .env.additional is the file devcontainer.json passes to --env-file,
-          # so this is what puts GH_TOKEN inside the container. allow_hosts.d/
-          # 00-github needs it: the unauthenticated api.github.com rate limit is
-          # per IP address and shared runners run into it, which would leave the
-          # firewall without GitHub's IP ranges.
+          # so this is what puts GH_TOKEN inside the container. settings.d/
+          # 00-github/allow_hosts needs it: the unauthenticated api.github.com
+          # rate limit is per IP address and shared runners run into it, which
+          # would leave the firewall without GitHub's IP ranges.
           echo "GH_TOKEN=${{ secrets.GITHUB_TOKEN }}" > .devcontainer/.env.additional
-          # allow_hosts.d and allow_networks.d ship empty, so allow the example
-          # hosts and networks the tests connect to
-          cp -p .devcontainer/allow_hosts.d.example/* .devcontainer/allow_hosts.d/
-          cp -p .devcontainer/allow_networks.d.example/* .devcontainer/allow_networks.d/
+          # settings.d ships empty, so enable every example setting: the hosts
+          # and networks the tests connect to, and the tools test-common.sh
+          # expects run_at_docker_build to have installed
+          cp -Rp .devcontainer/settings.d.example/. .devcontainer/settings.d/
           # Mock SSH agent
           ssh-agent -a /tmp/ssh-agent.sock > /dev/null
           echo "SSH_AUTH_SOCK=/tmp/ssh-agent.sock" >> $GITHUB_ENV

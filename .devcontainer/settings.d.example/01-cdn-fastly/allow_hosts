@@ -8,7 +8,7 @@ set -eu
 #
 # deb.debian.org, security.debian.org, static.rust-lang.org, crates.io and
 # rubygems.org are all served by Fastly, and the first three answer a query with
-# a single anycast address picked out of a much larger pool. 00-firewall
+# a single anycast address picked out of a much larger pool. firewall.sh
 # resolves every domain exactly once, so a connection that later gets a
 # different address is rejected with a bare "connection refused". CI hit that on
 # static.rust-lang.org and on deb.debian.org in consecutive runs.
@@ -33,7 +33,7 @@ trap 'rm -f "${ip_list_json}"' EXIT
 curl --fail --silent --show-error --location --retry 3 --retry-all-errors \
   https://api.fastly.com/public-ip-list > "${ip_list_json}"
 
-# IPv4 only, matching what 00-firewall turns into rules.
+# IPv4 only, matching what firewall.sh turns into rules.
 jq -r '.addresses[]' < "${ip_list_json}" |
   grep -E '^([0-9]{1,3}\.){3}[0-9]{1,3}(/[0-9]{1,2})?$' |
   sort -u

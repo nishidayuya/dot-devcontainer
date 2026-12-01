@@ -33,19 +33,21 @@ check_rc_d zsh
 ruby --version
 gem install rake
 
-# Node.js is not installed in the image anymore (the Dev Container CLI
-# standalone installer bundles its own runtime), so install it here to verify
-# that mise can fetch it and that npm works through the firewall.
-mise use -g node@24
+# Node.js, Rust and a Git built from source are not part of the image by
+# default. CI copies every directory of settings.d.example into settings.d, and
+# the run_at_docker_build scripts of 14-nodejs, 80-rust and 70-git-scm install
+# them while the image is built. "mise where" only looks up an installed
+# version and fails when there is none, so it proves that the Dockerfile ran
+# those scripts, without installing anything here.
+mise where node
 node --version
+# npm itself has to work through the firewall
 npm install -g es6-map
 
-# Rust is not installed in the image either (see the commented-out lines in the
-# Dockerfile), so install it here to verify that mise can bootstrap rustup and
-# that cargo can reach the crates.io registry through the firewall.
-mise use -g rust@latest
+mise where rust
 rustc --version
 cargo --version
+# cargo has to reach the crates.io registry through the firewall
 rust_test_dir="$(mktemp -d)"
 cargo init --vcs none --name dot_devcontainer_rust_test "$rust_test_dir"
 cd "$rust_test_dir"
@@ -53,24 +55,9 @@ cargo add anyhow
 cargo build
 cd -
 
-# Git comes from apt in the image (see the commented-out lines in the
-# Dockerfile), so install it here to verify that mise can build Git from source
-# with the asdf-git plugin through the firewall. This has to run after the Rust
-# step above: Git 2.55 and later build libgitcore with cargo unless NO_RUST is
-# set.
-#
-# Install Git's extra build dependencies first, the same way the commented-out
-# Dockerfile lines do.
-sudo apt-get update
-sudo env -- DEBIAN_FRONTEND=noninteractive \
-  apt-get -y install --no-install-recommends \
-  gettext \
-  libcurl4-openssl-dev \
-  libexpat1-dev
-mise plugin add git https://github.com/nishidayuya/asdf-git
-mise use -g git@latest
-# The mise shims directory comes first in PATH, so plain "git" must now resolve
-# to the mise-managed build instead of /usr/bin/git. hash -r drops any path this
+mise where git
+# The mise shims directory comes first in PATH, so plain "git" must resolve to
+# the mise-managed build instead of /usr/bin/git. hash -r drops any path this
 # shell already remembered for git.
 hash -r
 git --version
@@ -98,9 +85,15 @@ check_connectivity() {
 
 check_connectivity "https://antigravity.google/"
 check_connectivity "https://api.anthropic.com/"
+# The tools above were installed while the image was built, which the firewall
+# does not cover, so check that the hosts they are downloaded from are still
+# reachable for installing another version.
+check_connectivity "https://nodejs.org/dist/"
+check_connectivity "https://static.rust-lang.org/"
+check_connectivity "https://mirrors.edge.kernel.org/pub/software/scm/git/"
 
-# The networks in .devcontainer/allow_networks.d are allowed on every port, not
-# just 80 and 443 the way an allow_hosts.d entry is. Check that a connection to
+# The networks printed by .devcontainer/settings.d/*/allow_networks are allowed
+# on every port, not just 80 and 443 the way an allow_hosts entry is. Check that a connection to
 # one of them really gets out, rather than only that the rules are listed.
 #
 # The destination is the far end of a veth pair in its own network namespace,

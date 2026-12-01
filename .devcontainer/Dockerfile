@@ -1,3 +1,11 @@
+# Only the run_at_docker_build scripts of settings.d are taken into the image
+# build. COPY --from and RUN --mount from a stage are cached by content, so
+# editing any other file in settings.d, such as an allow_hosts, leaves the cache
+# of the run_at_docker_build step below intact.
+FROM mcr.microsoft.com/devcontainers/base:debian-13 AS run-at-docker-build
+COPY settings.d/ /settings.d/
+RUN find /settings.d -mindepth 1 ! -type d ! -path '/settings.d/*/run_at_docker_build' -delete
+
 FROM mcr.microsoft.com/devcontainers/base:debian-13
 
 # Several RUN instructions below pipe a downloaded installer script or GPG key
@@ -67,7 +75,7 @@ RUN curl -fsSL --retry 3 --retry-all-errors https://raw.githubusercontent.com/de
 #
 # Git credential and ssh signature forwarding are turned off because both work
 # by rewriting ~/.gitconfig inside the workspace. Here that file is a symlink
-# into /dev_container_home (see post_start_command.d/10-dev-container-home), so
+# into /dev_container_home (see link-dev-container-home.sh), so
 # DevPod would edit the shared configuration on the host and leave behind a
 # credential helper and a gpg.ssh.program pointing at paths that only exist
 # inside the workspace, breaking git outside of it.
@@ -94,26 +102,9 @@ RUN curl -fsSL --retry 3 --retry-all-errors https://claude.ai/install.sh | bash
 # Antigravity CLI is distributed as a native binary (installed to ~/.local/bin/agy), not via npm
 RUN curl -fsSL --retry 3 --retry-all-errors https://antigravity.google/cli/install.sh | bash
 RUN mise use -g ruby@latest
-# Node.js is not required anymore: the Dev Container CLI standalone installer
-# bundles its own runtime. Uncomment if your project needs Node.js and npm.
-# RUN mise use -g node@24
-# Rust is not installed by default. Uncomment if your project needs rustc and
-# cargo. mise installs and drives rustup under the hood.
-# RUN mise use -g rust@latest
-# Git is already provided by apt above. Uncomment to manage a newer Git with
-# mise instead, using the asdf-git plugin
-# (https://github.com/nishidayuya/asdf-git). It builds Git from source, so the
-# first RUN below installs Git's extra build dependencies. Git 2.55 and later
-# also build Rust code (libgitcore) unless NO_RUST is set, so the rust line
-# above has to be uncommented too.
-# RUN sudo apt-get update \
-#     && sudo env -- DEBIAN_FRONTEND=noninteractive \
-#     apt-get -y install --no-install-recommends \
-#     gettext \
-#     libcurl4-openssl-dev \
-#     libexpat1-dev
-# RUN mise plugin add git https://github.com/nishidayuya/asdf-git \
-#     && mise use -g git@latest
+# Node.js, Rust and a Git built from source are not installed by default. Copy
+# 14-nodejs, 80-rust or 70-git-scm from settings.d.example to settings.d to
+# have the run_at_docker_build step at the end of this file install them.
 
 # Setup shell for mise
 # The single quotes are deliberate: mise has to be activated when the shell
@@ -125,7 +116,7 @@ RUN echo 'eval "$(mise activate bash)"' >> ~/.bashrc \
 # Load ~/.bashrc.local.d and ~/.zshrc.local.d
 # A drop-in directory keeps per-user or per-project shell settings out of the
 # rc file itself, so that they can be added by symlinking them in from
-# /dev_container_home (see post_start_command.d/10-dev-container-home) without
+# /dev_container_home (see link-dev-container-home.sh) without
 # editing anything the image ships.
 #
 # The blocks are appended last, so that they run after the mise activation above
@@ -161,3 +152,11 @@ if [ -d ~/.zshrc.local.d ]; then
 fi
 ZSHRC
 DOCKERFILE_RUN
+
+# Run settings.d/*/run_at_docker_build as the remote user, in directory name
+# order. It comes last so that a change to those scripts rebuilds as little as
+# possible. Both are mounted rather than copied, so nothing is left behind in
+# the image, and run-settings.sh finds settings.d next to itself.
+RUN --mount=type=bind,from=run-at-docker-build,source=/settings.d,target=/tmp/dot-devcontainer/settings.d \
+    --mount=type=bind,source=run-settings.sh,target=/tmp/dot-devcontainer/run-settings.sh \
+    /tmp/dot-devcontainer/run-settings.sh run_at_docker_build
