@@ -2,6 +2,9 @@
 
 set -eu
 
+# firewall.sh opens port 22 to github.com, so git over SSH works once its host
+# keys are in known_hosts.
+
 # Hosts to scan for SSH host keys.
 HOSTS="github.com"
 

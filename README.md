@@ -11,7 +11,7 @@ A Dev Container configuration template pre-installed with `mise` and `Antigravit
 - **AI Integration:** Comes with `Antigravity CLI` (`agy`) pre-installed.
 - **Nested dev containers:** Both the `Dev Container CLI` (`devcontainer`) and the `DevPod CLI` (`devpod`) are pre-installed, so a project's dev container can be built and started from inside this one.
 - **Security:** Outbound network traffic is restricted using `iptables` to only allow connections to specified hosts.
-- **Extensibility:** Easily add allowed hosts by adding files to `.devcontainer/allow_hosts.d/`, and allowed networks by adding files to `.devcontainer/allow_networks.d/`.
+- **Self-contained settings:** Each directory in `.devcontainer/settings.d/` is one setting that can allow hosts and networks through the firewall, install tools at image build time, and run commands on the host or on start. Copying one directory from `.devcontainer/settings.d.example/` is all it takes to enable a service such as GitHub or Rust.
 - **Local network access:** The private ranges of RFC 1918 are reachable on every port, so a service running on the host or on another machine on the LAN can be used from inside the container. The host itself is reachable as `host.docker.internal`, on Linux as well as on Docker Desktop.
 - **Shell drop-in directories:** `~/.bashrc` and `~/.zshrc` source every file in `~/.bashrc.local.d/` and `~/.zshrc.local.d/`, in alphabetical order.
 - **GPU access:** An NVIDIA GPU on the host can be passed to the container through `.devcontainer/.env.additional`, and a host without a GPU starts the container as before.
@@ -90,22 +90,73 @@ it is resolved on the host.
 
 1. Open your project in VS Code.
 2. Run the `Dev Containers: Reopen in Container` command.
-3. The scripts in `.devcontainer/post_start_command.d/` will run automatically on start, in filename order:
-   - `00-firewall` applies the firewall rules.
-   - `10-dev-container-home` creates symlinks in the container home directory (`/home/vscode`) for every entry directly under `/dev_container_home`. Entries with the same name in the home directory are replaced by the symlinks.
-   - `20-known-hosts` adds GitHub's SSH host keys (fetched at startup via `ssh-keyscan`) to `~/.ssh/known_hosts`.
-   - `30-claude-update` runs `claude update` to keep Claude Code on the latest version. Failures are ignored, so a network hiccup does not block startup.
+3. `.devcontainer/post_start_command.sh` runs automatically on start:
+   - `.devcontainer/firewall.sh` applies the firewall rules (see [Firewall Configuration](#firewall-configuration)).
+   - `.devcontainer/link-dev-container-home.sh` creates symlinks in the container home directory (`/home/vscode`) for every entry directly under `/dev_container_home`. Entries with the same name in the home directory are replaced by the symlinks.
+   - Then the `post_start_command` script of every directory in `.devcontainer/settings.d/` runs (see [Settings](#settings)).
 
-The scripts in `.devcontainer/initialize_command.d/` run the same way, but on the **host** and before the container is created.
+Before the container is created, `.devcontainer/initialize_command.sh` runs on
+the **host**: it checks `DOT_DEVCONTAINER_HOME`, creates an empty
+`.devcontainer/.env.additional` if there is none, and then runs the
+`initialize_command` script of every directory in `.devcontainer/settings.d/`.
 
-Both directories are driven by `.devcontainer/run-parts.sh`, a POSIX `sh`
-reimplementation of `run-parts --exit-on-error --verbose`. `run-parts` itself
-ships with Debian's `debianutils`, so relying on it would break the host-side
-`initializeCommand` on a macOS host.
+### Settings
 
-To add your own step, drop an executable file into either directory. Names may
-only contain letters, digits, `_` and `-` — that is `run-parts`' own rule, and it
-means extensions such as `.sh` are silently skipped.
+Everything that differs from one workspace to another lives in
+`.devcontainer/settings.d/`, one directory per setting, named
+`{number}-{name}`. `.devcontainer/settings.d/` ships empty and is ignored by git,
+so each workspace decides its own settings.
+`.devcontainer/settings.d.example/` holds ready-made settings; copy the ones you
+need, or all of them:
+
+```sh
+cp -Rp .devcontainer/settings.d.example/00-github .devcontainer/settings.d/
+cp -Rp .devcontainer/settings.d.example/. .devcontainer/settings.d/
+```
+
+A setting directory may hold any of the following executable scripts. A missing
+one is simply skipped.
+
+| Script                | When and where it runs                                     | What it is for                                                                                  |
+| --------------------- | ---------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| `allow_hosts`         | On start, inside the container                             | Print the hosts to allow through the firewall (see [Allowed hosts](#allowed-hosts)).            |
+| `allow_networks`      | On start, inside the container                             | Print the networks to allow through the firewall (see [Allowed networks](#allowed-networks)).   |
+| `initialize_command`  | Before the container is created, on the host               | Prepare something on the host. Stick to POSIX `sh`, since the host may be macOS.                |
+| `post_start_command`  | On start, inside the container, once the firewall is up    | Set something up in the running container.                                                      |
+| `run_at_docker_build` | While the image is built, as `vscode`                      | Install tools into the image. `sudo` is available, and the firewall does not apply yet.         |
+
+The scripts of each kind run in directory name order, through
+`.devcontainer/run-settings.sh`, and the first one that fails stops the rest.
+Directory names may only contain letters, digits, `_` and `-`, which is the rule
+`run-parts` applies to file names, so a copy such as `00-github.orig` is
+ignored.
+
+The example settings are:
+
+| Directory                     | Scripts                              | What it enables                                                   |
+| ----------------------------- | ------------------------------------ | ----------------------------------------------------------------- |
+| `00-github`                   | `allow_hosts`, `post_start_command`  | GitHub, and its SSH host keys in `~/.ssh/known_hosts`             |
+| `01-cdn-fastly`               | `allow_hosts`                        | The Fastly CDN, which serves Debian, Rust and RubyGems            |
+| `02-gitlab`                   | `allow_hosts`                        | GitLab.com                                                        |
+| `10-package-manager-rubygems` | `allow_hosts`                        | RubyGems                                                          |
+| `14-nodejs`                   | `allow_hosts`, `run_at_docker_build` | Node.js, installed with `mise`                                    |
+| `15-package-manager-npm`      | `allow_hosts`                        | npm                                                               |
+| `16-anthropic`                | `allow_hosts`, `post_start_command`  | Claude Code, and `claude update` on every start                   |
+| `20-google`                   | `allow_hosts`                        | Google APIs                                                       |
+| `21-antigravity`              | `allow_hosts`                        | Antigravity CLI                                                   |
+| `30-debian`                   | `allow_hosts`                        | Debian package repositories                                       |
+| `40-docker`                   | `allow_hosts`                        | Docker Hub                                                        |
+| `50-mise`                     | `allow_hosts`                        | `mise`                                                            |
+| `50-private-classA`           | `allow_networks`                     | `10.0.0.0/8` (see [Allowed networks](#allowed-networks))          |
+| `50-private-classB`           | `allow_networks`                     | `172.16.0.0/12`, including the host                               |
+| `50-private-classC`           | `allow_networks`                     | `192.168.0.0/16`                                                  |
+| `60-microsoft`                | `allow_hosts`                        | The Microsoft and GitHub container registries                     |
+| `70-git-scm`                  | `allow_hosts`, `run_at_docker_build` | A newer Git, built from source with `mise` and asdf-git, and Rust |
+| `80-rust`                     | `allow_hosts`, `run_at_docker_build` | Rust (`rustc` and `cargo`), installed with `mise`                 |
+
+Rebuild the container after adding or changing a `run_at_docker_build` script.
+Only those scripts are part of the image build, so changing any other file in
+`settings.d` does not invalidate the build cache.
 
 ### Using an NVIDIA GPU
 
@@ -147,7 +198,7 @@ and so is anything in them that is not a regular file.
 Because they are sourced last, they can override the `mise` activation that the
 image sets up. And because they live in the home directory, the usual way to
 fill them is to put them in `DOT_DEVCONTAINER_HOME` and let
-`post_start_command.d/10-dev-container-home` symlink them in:
+`link-dev-container-home.sh` symlink them in:
 
 ```text
 ~/dev_container_home/
@@ -193,44 +244,39 @@ Three DevPod defaults are changed for this template:
 
 ### Allowed hosts
 
-`.devcontainer/allow_hosts.d/` ships empty and is ignored by git, so each
-workspace decides its own allowed hosts. `.devcontainer/allow_hosts.d.example/`
-holds ready-made files for major services like GitHub, GitLab, RubyGems, npm,
-Node.js, Google, and Microsoft; copy the ones you need:
+The `allow_hosts` script of each setting prints domain names or IP addresses,
+one per line. For example, `.devcontainer/settings.d/99-my-service/allow_hosts`:
 
 ```sh
-cp -p .devcontainer/allow_hosts.d.example/* .devcontainer/allow_hosts.d/
-```
+#!/bin/sh
 
-To add allowed hosts, create a new file in `.devcontainer/allow_hosts.d/` and list domain names or IP addresses (one per line).
-
-Example: `99-my-service`
-```text
+cat <<EOF
 api.example.com
 1.2.3.4
+EOF
 ```
 
-Each of those entries is granted ports 80 and 443 only.
+Each of those entries is granted ports 80 and 443 only. Remember to make the
+script executable (`chmod +x`).
 
 ### Allowed networks
 
-Whole networks are listed separately, in `.devcontainer/allow_networks.d/`, one
-IPv4 address or CIDR block per line. Unlike an `allow_hosts.d` entry, a network
-listed here is allowed on **every port and every protocol** — which is what
+Whole networks are printed separately, by `allow_networks` scripts, one IPv4
+address or CIDR block per line. Unlike an `allow_hosts` entry, a network
+printed here is allowed on **every port and every protocol** — which is what
 reaching a local service takes, since it is as likely to sit on 5432, 3000 or
 11434 as on 443. Domain names are rejected: a network has to be a fixed range,
 not something resolved once at startup. Comments and blank lines are ignored.
 
-Like `allow_hosts.d/`, `.devcontainer/allow_networks.d/` ships empty and is
-ignored by git. `.devcontainer/allow_networks.d.example/` holds the private
-ranges of RFC 1918 in three files, one range each; copy the ones you need to
-make the local network reachable:
+`.devcontainer/settings.d.example/` holds the private ranges of RFC 1918 in
+three settings, one range each; copy the ones you need to make the local
+network reachable:
 
 ```sh
-cp -p .devcontainer/allow_networks.d.example/* .devcontainer/allow_networks.d/
+cp -Rp .devcontainer/settings.d.example/50-private-class* .devcontainer/settings.d/
 ```
 
-| File                | Network          |
+| Directory           | Network          |
 | ------------------- | ---------------- |
 | `50-private-classA` | `10.0.0.0/8`     |
 | `50-private-classB` | `172.16.0.0/12`  |
@@ -248,7 +294,7 @@ gives nested containers falls in the same range.
 Docker bridge. Docker Desktop provides the name on its own, but Docker Engine on
 Linux does not without this. Since that address is in `172.16.0.0/12`, every
 port on it is reachable through the firewall once `50-private-classB` is in
-`allow_networks.d/`:
+`settings.d/`:
 
 ```sh
 curl http://host.docker.internal:3000/
@@ -264,9 +310,9 @@ cloud metadata service (`169.254.169.254`), which hands instance credentials to
 anything that asks it.
 
 This does trade away part of what an allowlist buys — every host on the local
-network becomes reachable on every port. Delete one of the `50-private-*` files to
-close off that range, or all three to keep the container confined to the hosts
-in `allow_hosts.d`.
+network becomes reachable on every port. Delete one of the `50-private-*`
+directories to close off that range, or all three to keep the container confined
+to the hosts printed by `allow_hosts`.
 
 Note that only outbound traffic is filtered at all: the `INPUT` chain is left
 open, so connecting **into** the container from the host has always worked and
@@ -274,9 +320,9 @@ is unaffected by any of this.
 
 ### Applying changes
 
-To apply changes inside the container, run:
+To apply changes to `allow_hosts` or `allow_networks` inside the container, run:
 ```bash
-.devcontainer/post_start_command.d/00-firewall
+.devcontainer/firewall.sh
 ```
 
 ## Prerequisites
