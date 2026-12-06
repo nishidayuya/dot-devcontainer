@@ -61,8 +61,6 @@ ENV MISE_CONFIG_DIR=/home/vscode/.config/mise
 ENV PATH="/home/vscode/.local/bin:/home/vscode/.devcontainers/bin:/home/vscode/.local/share/mise/shims:${PATH}"
 
 # Install tools
-# Install Claude Code via the native installer (https://code.claude.com/docs/ja/quickstart)
-RUN curl -fsSL --retry 3 --retry-all-errors https://claude.ai/install.sh | bash
 # Antigravity CLI is distributed as a native binary (installed to ~/.local/bin/agy), not via npm
 RUN curl -fsSL --retry 3 --retry-all-errors https://antigravity.google/cli/install.sh | bash
 RUN mise use -g ruby@latest

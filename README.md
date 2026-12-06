@@ -28,6 +28,7 @@ A Dev Container configuration template pre-installed with `mise` and `Antigravit
   - `docker-in-docker`
   - `devcontainer` (Dev Container CLI, through `41-devcontainer-cli`)
   - `devpod` (DevPod CLI, with the built-in `docker` provider, through `42-devpod`)
+  - `Claude Code` (through `16-anthropic`)
   - `Antigravity CLI`
   - `Chromium` & `Chromium Driver`
 
@@ -145,7 +146,7 @@ The example settings are:
 | `10-package-manager-rubygems` | `allow_hosts`                        | RubyGems                                                          |
 | `14-nodejs`                   | `allow_hosts`, `run_at_docker_build` | Node.js, installed with `mise`                                    |
 | `15-package-manager-npm`      | `allow_hosts`                        | npm                                                               |
-| `16-anthropic`                | `allow_hosts`, `post_start_command`  | Claude Code, and `claude update` on every start                   |
+| `16-anthropic`                | `allow_hosts`, `post_start_command`, `run_at_docker_build` | Claude Code, and `claude update` on every start |
 | `20-google`                   | `allow_hosts`                        | Google APIs                                                       |
 | `21-antigravity`              | `allow_hosts`                        | Antigravity CLI                                                   |
 | `30-debian`                   | `allow_hosts`                        | Debian package repositories                                       |
