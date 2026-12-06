@@ -31,6 +31,7 @@ A Dev Container configuration template pre-installed with `mise`, featuring netw
   - `Claude Code` (through `63-anthropic`)
   - `Antigravity CLI` (through `67-antigravity`)
   - `Chromium` & `Chromium Driver` (through `85-chromium`)
+  - `AWS CLI` (`aws`, through `87-aws-cli`)
 
 ## Usage
 
@@ -223,28 +224,29 @@ ignored.
 
 The example settings are:
 
-| Directory             | Scripts                                                    | What it enables                                                   |
-| --------------------- | ---------------------------------------------------------- | ----------------------------------------------------------------- |
-| `13-debian`           | `allow_hosts`                                              | Debian package repositories                                       |
-| `15-mise`             | `allow_hosts`                                              | `mise`                                                            |
-| `17-git-scm`          | `allow_hosts`, `run_at_docker_build`                       | A newer Git, built from source with `mise` and asdf-git, and Rust |
-| `23-private-class-a`  | `allow_networks`                                           | `10.0.0.0/8` (see [Allowed networks](#allowed-networks))          |
-| `25-private-class-b`  | `allow_networks`                                           | `172.16.0.0/12`, including the host                               |
-| `27-private-class-c`  | `allow_networks`                                           | `192.168.0.0/16`                                                  |
-| `33-cdn-fastly`       | `allow_hosts`                                              | The Fastly CDN, which serves Debian, Rust and RubyGems            |
-| `35-google`           | `allow_hosts`                                              | Google APIs                                                       |
-| `37-microsoft`        | `allow_hosts`                                              | The Microsoft and GitHub container registries                     |
-| `43-ruby`             | `allow_hosts`, `run_at_docker_build`                       | Ruby, installed with `mise`, and RubyGems                         |
-| `45-nodejs`           | `allow_hosts`, `run_at_docker_build`                       | Node.js, installed with `mise`, and npm                           |
-| `47-rust`             | `allow_hosts`, `run_at_docker_build`                       | Rust (`rustc` and `cargo`), installed with `mise`                 |
-| `53-github`           | `allow_hosts`, `post_start_command`                        | GitHub, and its SSH host keys in `~/.ssh/known_hosts`             |
-| `57-gitlab`           | `allow_hosts`                                              | GitLab.com                                                        |
-| `63-anthropic`        | `allow_hosts`, `post_start_command`, `run_at_docker_build` | Claude Code, and `claude update` on every start                   |
-| `67-antigravity`      | `allow_hosts`, `run_at_docker_build`                       | Antigravity CLI                                                   |
-| `73-docker`           | `allow_hosts`                                              | Docker Hub                                                        |
-| `75-devcontainer-cli` | `run_at_docker_build`                                      | Dev Container CLI (`devcontainer`)                                |
-| `77-devpod`           | `run_at_docker_build`                                      | DevPod CLI (`devpod`)                                             |
-| `85-chromium`         | `run_at_docker_build`                                      | Chromium and Chromium Driver (`chromedriver`)                     |
+| Directory             | Scripts                                                         | What it enables                                                   |
+| --------------------- | --------------------------------------------------------------- | ----------------------------------------------------------------- |
+| `13-debian`           | `allow_hosts`                                                   | Debian package repositories                                       |
+| `15-mise`             | `allow_hosts`                                                   | `mise`                                                            |
+| `17-git-scm`          | `allow_hosts`, `run_at_docker_build`                            | A newer Git, built from source with `mise` and asdf-git, and Rust |
+| `23-private-class-a`  | `allow_networks`                                                | `10.0.0.0/8` (see [Allowed networks](#allowed-networks))          |
+| `25-private-class-b`  | `allow_networks`                                                | `172.16.0.0/12`, including the host                               |
+| `27-private-class-c`  | `allow_networks`                                                | `192.168.0.0/16`                                                  |
+| `33-cdn-fastly`       | `allow_hosts`                                                   | The Fastly CDN, which serves Debian, Rust and RubyGems            |
+| `35-google`           | `allow_hosts`                                                   | Google APIs                                                       |
+| `37-microsoft`        | `allow_hosts`                                                   | The Microsoft and GitHub container registries                     |
+| `43-ruby`             | `allow_hosts`, `run_at_docker_build`                            | Ruby, installed with `mise`, and RubyGems                         |
+| `45-nodejs`           | `allow_hosts`, `run_at_docker_build`                            | Node.js, installed with `mise`, and npm                           |
+| `47-rust`             | `allow_hosts`, `run_at_docker_build`                            | Rust (`rustc` and `cargo`), installed with `mise`                 |
+| `53-github`           | `allow_hosts`, `post_start_command`                             | GitHub, and its SSH host keys in `~/.ssh/known_hosts`             |
+| `57-gitlab`           | `allow_hosts`                                                   | GitLab.com                                                        |
+| `63-anthropic`        | `allow_hosts`, `post_start_command`, `run_at_docker_build`      | Claude Code, and `claude update` on every start                   |
+| `67-antigravity`      | `allow_hosts`, `run_at_docker_build`                            | Antigravity CLI                                                   |
+| `73-docker`           | `allow_hosts`                                                   | Docker Hub                                                        |
+| `75-devcontainer-cli` | `run_at_docker_build`                                           | Dev Container CLI (`devcontainer`)                                |
+| `77-devpod`           | `run_at_docker_build`                                           | DevPod CLI (`devpod`)                                             |
+| `85-chromium`         | `run_at_docker_build`                                           | Chromium and Chromium Driver (`chromedriver`)                     |
+| `87-aws-cli`          | `allow_hosts`, `run_at_docker_build`, `dot.bashrc`, `dot.zshrc` | AWS CLI v2 (`aws`) with tab completion, and AWS service endpoints |
 
 Rebuild the container after adding or changing a `run_at_docker_build` script.
 Only those scripts are part of the image build, so changing any other file in
@@ -341,6 +343,27 @@ Three DevPod defaults are changed for this template:
   and leave behind helpers pointing at paths that exist only inside the
   workspace. Re-enable them with `devpod context set-options` if you need git
   credentials forwarded and can live with that.
+
+### Using the AWS CLI
+
+`settings.d.example/87-aws-cli` installs AWS CLI v2 (`aws`) with the official
+installer, sets up its tab completion in bash and zsh, and lets the firewall
+through to the AWS service endpoints:
+
+```sh
+cp -Rp .devcontainer/settings.d.example/87-aws-cli .devcontainer/settings.d/
+```
+
+The AWS CLI reads its configuration and credentials from `~/.aws`, so put that
+directory in `DOT_DEVCONTAINER_HOME` to share it with the container, or set the
+`AWS_*` environment variables in `.devcontainer/.env.additional`.
+
+AWS service endpoints differ by service and region, and their addresses rotate,
+so `allow_hosts` allows the IP ranges that AWS publishes rather than a list of
+domains. It takes the ranges of the `AMAZON` service and leaves out those of
+`EC2` and `CLOUDFRONT`, which belong to AWS customers. The `S3` ranges stay,
+because `aws s3` needs them, so every S3 bucket is reachable on ports 80 and
+443 as well.
 
 ## Firewall Configuration
 

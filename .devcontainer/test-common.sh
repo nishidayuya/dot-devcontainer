@@ -72,6 +72,18 @@ cd -
 chromium --version
 chromedriver --version
 
+# AWS CLI is installed by 87-aws-cli/run_at_docker_build. Dummy credentials get
+# a request signed and sent, and STS answers it with InvalidClientTokenId, which
+# proves that the endpoint is reachable through the firewall. Without the
+# allowed ranges the request fails with a connection error instead.
+aws --version
+aws_sts_stderr="$(
+  AWS_ACCESS_KEY_ID=dummy AWS_SECRET_ACCESS_KEY=dummy \
+    aws sts get-caller-identity --region us-east-1 2>&1 >/dev/null || true
+)"
+echo "$aws_sts_stderr"
+echo "$aws_sts_stderr" | grep -q InvalidClientTokenId
+
 mise where git
 # The mise shims directory comes first in PATH, so plain "git" must resolve to
 # the mise-managed build instead of /usr/bin/git. hash -r drops any path this
