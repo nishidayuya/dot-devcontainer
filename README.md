@@ -8,7 +8,7 @@ A Dev Container configuration template pre-installed with `mise`, featuring netw
 ## Features
 
 - **Tool Management:** Manage Node.js, Ruby, and other tools using `mise`.
-- **AI Integration:** `Claude Code` (`claude`) and `Antigravity CLI` (`agy`) can be installed through `settings.d.example/63-anthropic` and `67-antigravity`.
+- **AI Integration:** `Claude Code` (`claude`), `Codex CLI` (`codex`) and `Antigravity CLI` (`agy`) can be installed through `settings.d.example/63-anthropic`, `65-codex` and `67-antigravity`.
 - **Nested dev containers:** The `Dev Container CLI` (`devcontainer`) and the `DevPod CLI` (`devpod`) can be installed through `settings.d.example/75-devcontainer-cli` and `77-devpod`, so a project's dev container can be built and started from inside this one.
 - **Security:** Outbound network traffic is restricted using `iptables` to only allow connections to specified hosts.
 - **Self-contained settings:** Each directory in `.devcontainer/settings.d/` is one setting that can allow hosts and networks through the firewall, install tools at image build time, and run commands on the host or on start. Copying one directory from `.devcontainer/settings.d.example/` is all it takes to enable a service such as GitHub or Rust.
@@ -29,6 +29,7 @@ A Dev Container configuration template pre-installed with `mise`, featuring netw
   - `devcontainer` (Dev Container CLI, through `75-devcontainer-cli`)
   - `devpod` (DevPod CLI, with the built-in `docker` provider, through `77-devpod`)
   - `Claude Code` (through `63-anthropic`)
+  - `Codex CLI` (through `65-codex`)
   - `Antigravity CLI` (through `67-antigravity`)
   - `Chromium` & `Chromium Driver` (through `85-chromium`)
   - `AWS CLI` (`aws`, through `87-aws-cli`)
@@ -165,6 +166,7 @@ Put the files and directories you want in the container home directory there:
 ~/dev_container_home/
 ├── .claude/
 ├── .claude.json
+├── .codex/
 ├── .gemini/
 └── .gitconfig
 ```
@@ -241,6 +243,7 @@ The example settings are:
 | `53-github`           | `allow_hosts`, `post_start_command`                             | GitHub, and its SSH host keys in `~/.ssh/known_hosts`             |
 | `57-gitlab`           | `allow_hosts`                                                   | GitLab.com                                                        |
 | `63-anthropic`        | `allow_hosts`, `post_start_command`, `run_at_docker_build`      | Claude Code, and `claude update` on every start                   |
+| `65-codex`            | `allow_hosts`, `post_start_command`, `run_at_docker_build`      | Codex CLI, updated by its installer on every start                |
 | `67-antigravity`      | `allow_hosts`, `run_at_docker_build`                            | Antigravity CLI                                                   |
 | `73-docker`           | `allow_hosts`                                                   | Docker Hub                                                        |
 | `75-devcontainer-cli` | `run_at_docker_build`                                           | Dev Container CLI (`devcontainer`)                                |
