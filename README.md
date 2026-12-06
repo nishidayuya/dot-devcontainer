@@ -13,7 +13,7 @@ A Dev Container configuration template pre-installed with `mise` and `Antigravit
 - **Security:** Outbound network traffic is restricted using `iptables` to only allow connections to specified hosts.
 - **Self-contained settings:** Each directory in `.devcontainer/settings.d/` is one setting that can allow hosts and networks through the firewall, install tools at image build time, and run commands on the host or on start. Copying one directory from `.devcontainer/settings.d.example/` is all it takes to enable a service such as GitHub or Rust.
 - **Local network access:** The private ranges of RFC 1918 are reachable on every port, so a service running on the host or on another machine on the LAN can be used from inside the container. The host itself is reachable as `host.docker.internal`, on Linux as well as on Docker Desktop.
-- **Shell drop-in directories:** `~/.bashrc` and `~/.zshrc` source every file in `~/.bashrc.local.d/` and `~/.zshrc.local.d/`, in alphabetical order.
+- **Shell drop-in directories:** `~/.bashrc` and `~/.zshrc` source the `dot.bashrc` and `dot.zshrc` files of `.devcontainer/settings.d/`, and then every file in `~/.bashrc.local.d/` and `~/.zshrc.local.d/`, in alphabetical order.
 - **GPU access:** An NVIDIA GPU on the host can be passed to the container through `.devcontainer/.env.additional`, and a host without a GPU starts the container as before.
 - **Independent home directory:** The directory pointed to by `DOT_DEVCONTAINER_HOME` on the host is mounted at `/dev_container_home`, and its entries are symlinked into the container home directory on start. Your real home directory is never mounted.
 
@@ -93,6 +93,7 @@ it is resolved on the host.
 3. `.devcontainer/post_start_command.sh` runs automatically on start:
    - `.devcontainer/firewall.sh` applies the firewall rules (see [Firewall Configuration](#firewall-configuration)).
    - `.devcontainer/link-dev-container-home.sh` creates symlinks in the container home directory (`/home/vscode`) for every entry directly under `/dev_container_home`. Entries with the same name in the home directory are replaced by the symlinks.
+   - `.devcontainer/link-dot-rc.sh` links the `dot.bashrc` and `dot.zshrc` files of `.devcontainer/settings.d/` into `~/.bashrc.d/` and `~/.zshrc.d/` (see [Customizing the shell](#customizing-the-shell)).
    - Then the `post_start_command` script of every directory in `.devcontainer/settings.d/` runs (see [Settings](#settings)).
 
 Before the container is created, `.devcontainer/initialize_command.sh` runs on
@@ -124,6 +125,10 @@ one is simply skipped.
 | `initialize_command`  | Before the container is created, on the host               | Prepare something on the host. Stick to POSIX `sh`, since the host may be macOS.                |
 | `post_start_command`  | On start, inside the container, once the firewall is up    | Set something up in the running container.                                                      |
 | `run_at_docker_build` | While the image is built, as `vscode`                      | Install tools into the image. `sudo` is available, and the firewall does not apply yet.         |
+
+It may also hold `dot.bashrc` and `dot.zshrc`, which interactive shells source
+(see [Customizing the shell](#customizing-the-shell)). They are sourced rather
+than executed, so they need not be executable.
 
 The scripts of each kind run in directory name order, through
 `.devcontainer/run-settings.sh`, and the first one that fails stops the rest.
@@ -190,15 +195,25 @@ every container on the host, so any other container that sets
 
 ### Customizing the shell
 
-`~/.bashrc` and `~/.zshrc` end with a loop that sources every file in
-`~/.bashrc.local.d/` and `~/.zshrc.local.d/` respectively, in alphabetical
-order. Both directories are optional: a missing or empty one is simply skipped,
-and so is anything in them that is not a regular file.
+`~/.bashrc` ends with a loop that sources every file in `~/.bashrc.d/` and
+then every file in `~/.bashrc.local.d/`, each in alphabetical order, and
+`~/.zshrc` does the same with `~/.zshrc.d/` and `~/.zshrc.local.d/`. All of
+them are optional: a missing or empty one is simply skipped, and so is anything
+in them that is not a regular file. Because they are sourced last, they can
+override the `mise` activation that the image sets up.
 
-Because they are sourced last, they can override the `mise` activation that the
-image sets up. And because they live in the home directory, the usual way to
-fill them is to put them in `DOT_DEVCONTAINER_HOME` and let
-`link-dev-container-home.sh` symlink them in:
+`~/.bashrc.d/` and `~/.zshrc.d/` hold the project's shell settings. On every
+start, `link-dot-rc.sh` links `.devcontainer/settings.d/{number}-{name}/dot.bashrc`
+to `~/.bashrc.d/{number}-{name}`, and `dot.zshrc` to `~/.zshrc.d/{number}-{name}`
+the same way. The links point into the workspace, so an edit takes effect in the
+next shell, and the links of a setting removed from `settings.d` are dropped on
+the next start. Every symlink in those directories is replaced this way, so
+keep your own files in the `.local.d` directories instead.
+
+`~/.bashrc.local.d/` and `~/.zshrc.local.d/` hold your own settings, and come
+after the project's so that they can override them. Because they live in the
+home directory, the usual way to fill them is to put them in
+`DOT_DEVCONTAINER_HOME` and let `link-dev-container-home.sh` symlink them in:
 
 ```text
 ~/dev_container_home/

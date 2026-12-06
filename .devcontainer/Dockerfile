@@ -113,11 +113,14 @@ RUN mise use -g ruby@latest
 RUN echo 'eval "$(mise activate bash)"' >> ~/.bashrc \
     && echo 'eval "$(mise activate zsh)"' >> ~/.zshrc
 
-# Load ~/.bashrc.local.d and ~/.zshrc.local.d
-# A drop-in directory keeps per-user or per-project shell settings out of the
-# rc file itself, so that they can be added by symlinking them in from
-# /dev_container_home (see link-dev-container-home.sh) without
-# editing anything the image ships.
+# Load ~/.bashrc.d and ~/.bashrc.local.d, and ~/.zshrc.d and ~/.zshrc.local.d
+# A drop-in directory keeps per-project or per-user shell settings out of the rc
+# file itself, so that they can be added without editing anything the image
+# ships. ~/.bashrc.d and ~/.zshrc.d hold the dot.bashrc and dot.zshrc files of
+# .devcontainer/settings.d (see link-dot-rc.sh), and ~/.bashrc.local.d and
+# ~/.zshrc.local.d are symlinked in from /dev_container_home (see
+# link-dev-container-home.sh). The local ones come last, so that a user's own
+# settings can override the project's.
 #
 # The blocks are appended last, so that they run after the mise activation above
 # and can therefore override it. The glob expands in collation order, which is
@@ -132,24 +135,28 @@ RUN echo 'eval "$(mise activate bash)"' >> ~/.bashrc \
 RUN <<'DOCKERFILE_RUN'
 cat >> ~/.bashrc <<'BASHRC'
 
-# Source every file in ~/.bashrc.local.d, in alphabetical order.
-if [ -d ~/.bashrc.local.d ]; then
-  for __rc in ~/.bashrc.local.d/*; do
+# Source every file in ~/.bashrc.d and then in ~/.bashrc.local.d, each in
+# alphabetical order.
+for __rc_d in ~/.bashrc.d ~/.bashrc.local.d; do
+  [ -d "$__rc_d" ] || continue
+  for __rc in "$__rc_d"/*; do
     [ -f "$__rc" ] && . "$__rc"
   done
-  unset __rc
-fi
+done
+unset __rc_d __rc
 BASHRC
 
 cat >> ~/.zshrc <<'ZSHRC'
 
-# Source every file in ~/.zshrc.local.d, in alphabetical order.
-if [ -d ~/.zshrc.local.d ]; then
-  for __rc in ~/.zshrc.local.d/*(N); do
+# Source every file in ~/.zshrc.d and then in ~/.zshrc.local.d, each in
+# alphabetical order.
+for __rc_d in ~/.zshrc.d ~/.zshrc.local.d; do
+  [ -d "$__rc_d" ] || continue
+  for __rc in "$__rc_d"/*(N); do
     [ -f "$__rc" ] && . "$__rc"
   done
-  unset __rc
-fi
+done
+unset __rc_d __rc
 ZSHRC
 DOCKERFILE_RUN
 
