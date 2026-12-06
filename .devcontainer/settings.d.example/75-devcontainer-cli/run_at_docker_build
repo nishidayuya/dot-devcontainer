@@ -9,5 +9,5 @@ set -euo pipefail
 # installs to ~/.devcontainers/bin, which the Dockerfile puts on PATH.
 #
 # Building a dev container with it pulls images and features from the
-# registries that 40-docker and 60-microsoft allow.
+# registries that 73-docker and 37-microsoft allow.
 curl -fsSL --retry 3 --retry-all-errors https://raw.githubusercontent.com/devcontainers/cli/main/scripts/install.sh | sh

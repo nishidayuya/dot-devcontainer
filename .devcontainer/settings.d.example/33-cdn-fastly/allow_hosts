@@ -13,7 +13,7 @@ set -eu
 # different address is rejected with a bare "connection refused". CI hit that on
 # static.rust-lang.org and on deb.debian.org in consecutive runs.
 #
-# Allowing the published ranges covers the whole pool, the way 00-github already
+# Allowing the published ranges covers the whole pool, the way 53-github already
 # does for GitHub. The trade-off is that Fastly is a shared CDN, so this opens
 # ports 80 and 443 to anything hosted on it -- unlike GitHub's ranges, which
 # only carry GitHub.
@@ -23,7 +23,7 @@ set -eu
 # already up.
 echo api.fastly.com
 
-# Same reasoning as in 00-github: piping curl into another command reports only
+# Same reasoning as in 53-github: piping curl into another command reports only
 # the last command's status, so an error response would leave the range list
 # empty and still exit 0. Fetch into a file and let curl's own status stop the
 # script.

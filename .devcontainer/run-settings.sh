@@ -5,8 +5,8 @@
 #
 #   .devcontainer/run-settings.sh post_start_command
 #
-# runs settings.d/00-github/post_start_command, then
-# settings.d/16-anthropic/post_start_command, and so on, skipping the
+# runs settings.d/53-github/post_start_command, then
+# settings.d/63-anthropic/post_start_command, and so on, skipping the
 # directories that have no such script. Each directory under settings.d is one
 # self-contained setting, so that copying a single directory from
 # settings.d.example is all it takes to enable it.
@@ -42,7 +42,7 @@ fi
 
 # Directory names follow the rule run-parts applies to file names: anything
 # holding a character outside [A-Za-z0-9_-] is ignored, which skips .keep as well
-# as editor backups and leftovers such as "00-github.orig". LC_ALL=C keeps both
+# as editor backups and leftovers such as "53-github.orig". LC_ALL=C keeps both
 # that character range and the execution order from depending on the host
 # locale.
 LC_ALL=C

@@ -9,7 +9,7 @@ set -eu
 # embedded in the binary, so adding it needs no network access.
 #
 # Building a workspace with it pulls images and features from the registries
-# that 40-docker and 60-microsoft allow.
+# that 73-docker and 37-microsoft allow.
 #
 # Telemetry is turned off: DevPod reports anonymous usage statistics unless told
 # not to, and the firewall blocks that endpoint anyway, so every invocation

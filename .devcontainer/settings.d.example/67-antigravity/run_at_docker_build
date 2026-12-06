@@ -8,5 +8,5 @@ set -euo pipefail
 # ~/.local/bin/agy, which the Dockerfile puts on PATH.
 #
 # Signing in and talking to the models goes through the Google APIs that
-# 20-google allows.
+# 35-google allows.
 curl -fsSL --retry 3 --retry-all-errors https://antigravity.google/cli/install.sh | bash

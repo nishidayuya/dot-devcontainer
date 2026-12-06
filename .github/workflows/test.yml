@@ -64,7 +64,7 @@ jobs:
           chmod 0755 "$HOME/.local/bin/devpod"
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
           "$HOME/.local/bin/devpod" provider add docker
-          # Same reasoning as in settings.d.example/42-devpod: keep DevPod from
+          # Same reasoning as in settings.d.example/77-devpod: keep DevPod from
           # rewriting the ~/.gitconfig that is shared with the host through
           # /dev_container_home
           "$HOME/.local/bin/devpod" context set-options \
@@ -86,7 +86,7 @@ jobs:
         run: |
           # .env.additional is the file devcontainer.json passes to --env-file,
           # so this is what puts GH_TOKEN inside the container. settings.d/
-          # 00-github/allow_hosts needs it: the unauthenticated api.github.com
+          # 53-github/allow_hosts needs it: the unauthenticated api.github.com
           # rate limit is per IP address and shared runners run into it, which
           # would leave the firewall without GitHub's IP ranges.
           echo "GH_TOKEN=${{ secrets.GITHUB_TOKEN }}" > .devcontainer/.env.additional
@@ -104,5 +104,5 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           # Set dummy keys to see if the tools at least try to connect
           ANTHROPIC_API_KEY: "dummy"
-          # Same as in settings.d.example/42-devpod: CI has no reason to report usage
+          # Same as in settings.d.example/77-devpod: CI has no reason to report usage
           DEVPOD_DISABLE_TELEMETRY: "true"

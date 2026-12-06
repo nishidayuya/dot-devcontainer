@@ -16,8 +16,8 @@ sudo env -- DEBIAN_FRONTEND=noninteractive \
 sudo rm -rf /var/lib/apt/lists/*
 
 # Git 2.55 and later also build Rust code (libgitcore) unless NO_RUST is set.
-# This runs before 80-rust/run_at_docker_build, so Rust is installed here, which
-# also lets this directory work on its own. 80-rust then finds it installed.
+# This runs before 47-rust/run_at_docker_build, so Rust is installed here, which
+# also lets this directory work on its own. 47-rust then finds it installed.
 mise use -g rust@latest
 
 mise plugin add git https://github.com/nishidayuya/asdf-git

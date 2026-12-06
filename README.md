@@ -8,8 +8,8 @@ A Dev Container configuration template pre-installed with `mise`, featuring netw
 ## Features
 
 - **Tool Management:** Manage Node.js, Ruby, and other tools using `mise`.
-- **AI Integration:** `Claude Code` (`claude`) and `Antigravity CLI` (`agy`) can be installed through `settings.d.example/16-anthropic` and `21-antigravity`.
-- **Nested dev containers:** The `Dev Container CLI` (`devcontainer`) and the `DevPod CLI` (`devpod`) can be installed through `settings.d.example/41-devcontainer-cli` and `42-devpod`, so a project's dev container can be built and started from inside this one.
+- **AI Integration:** `Claude Code` (`claude`) and `Antigravity CLI` (`agy`) can be installed through `settings.d.example/63-anthropic` and `67-antigravity`.
+- **Nested dev containers:** The `Dev Container CLI` (`devcontainer`) and the `DevPod CLI` (`devpod`) can be installed through `settings.d.example/75-devcontainer-cli` and `77-devpod`, so a project's dev container can be built and started from inside this one.
 - **Security:** Outbound network traffic is restricted using `iptables` to only allow connections to specified hosts.
 - **Self-contained settings:** Each directory in `.devcontainer/settings.d/` is one setting that can allow hosts and networks through the firewall, install tools at image build time, and run commands on the host or on start. Copying one directory from `.devcontainer/settings.d.example/` is all it takes to enable a service such as GitHub or Rust.
 - **Local network access:** The private ranges of RFC 1918 are reachable on every port, so a service running on the host or on another machine on the LAN can be used from inside the container. The host itself is reachable as `host.docker.internal`, on Linux as well as on Docker Desktop.
@@ -20,17 +20,17 @@ A Dev Container configuration template pre-installed with `mise`, featuring netw
 ## Stack
 
 - **OS:** Debian 13 (Bookworm)
-- **Package Managers:** `apt` (`gem`, `npm` and `cargo` are available once Ruby, Node.js and Rust are installed through `09-ruby`, `14-nodejs` and `80-rust`)
+- **Package Managers:** `apt` (`gem`, `npm` and `cargo` are available once Ruby, Node.js and Rust are installed through `43-ruby`, `45-nodejs` and `47-rust`)
 - **Key Tools:**
   - `mise`
   - `gh` (GitHub CLI)
   - `glab` (GitLab CLI)
   - `docker-in-docker`
-  - `devcontainer` (Dev Container CLI, through `41-devcontainer-cli`)
-  - `devpod` (DevPod CLI, with the built-in `docker` provider, through `42-devpod`)
-  - `Claude Code` (through `16-anthropic`)
-  - `Antigravity CLI` (through `21-antigravity`)
-  - `Chromium` & `Chromium Driver` (through `31-chromium`)
+  - `devcontainer` (Dev Container CLI, through `75-devcontainer-cli`)
+  - `devpod` (DevPod CLI, with the built-in `docker` provider, through `77-devpod`)
+  - `Claude Code` (through `63-anthropic`)
+  - `Antigravity CLI` (through `67-antigravity`)
+  - `Chromium` & `Chromium Driver` (through `85-chromium`)
 
 ## Usage
 
@@ -111,7 +111,7 @@ so each workspace decides its own settings.
 need, or all of them:
 
 ```sh
-cp -Rp .devcontainer/settings.d.example/00-github .devcontainer/settings.d/
+cp -Rp .devcontainer/settings.d.example/53-github .devcontainer/settings.d/
 cp -Rp .devcontainer/settings.d.example/. .devcontainer/settings.d/
 ```
 
@@ -133,33 +133,33 @@ than executed, so they need not be executable.
 The scripts of each kind run in directory name order, through
 `.devcontainer/run-settings.sh`, and the first one that fails stops the rest.
 Directory names may only contain letters, digits, `_` and `-`, which is the rule
-`run-parts` applies to file names, so a copy such as `00-github.orig` is
+`run-parts` applies to file names, so a copy such as `53-github.orig` is
 ignored.
 
 The example settings are:
 
 | Directory             | Scripts                                                    | What it enables                                                   |
 | --------------------- | ---------------------------------------------------------- | ----------------------------------------------------------------- |
-| `00-github`           | `allow_hosts`, `post_start_command`                        | GitHub, and its SSH host keys in `~/.ssh/known_hosts`             |
-| `01-cdn-fastly`       | `allow_hosts`                                              | The Fastly CDN, which serves Debian, Rust and RubyGems            |
-| `02-gitlab`           | `allow_hosts`                                              | GitLab.com                                                        |
-| `09-ruby`             | `allow_hosts`, `run_at_docker_build`                       | Ruby, installed with `mise`, and RubyGems                         |
-| `14-nodejs`           | `allow_hosts`, `run_at_docker_build`                       | Node.js, installed with `mise`, and npm                           |
-| `16-anthropic`        | `allow_hosts`, `post_start_command`, `run_at_docker_build` | Claude Code, and `claude update` on every start                   |
-| `20-google`           | `allow_hosts`                                              | Google APIs                                                       |
-| `21-antigravity`      | `allow_hosts`, `run_at_docker_build`                       | Antigravity CLI                                                   |
-| `30-debian`           | `allow_hosts`                                              | Debian package repositories                                       |
-| `31-chromium`         | `run_at_docker_build`                                      | Chromium and Chromium Driver (`chromedriver`)                     |
-| `40-docker`           | `allow_hosts`                                              | Docker Hub                                                        |
-| `41-devcontainer-cli` | `run_at_docker_build`                                      | Dev Container CLI (`devcontainer`)                                |
-| `42-devpod`           | `run_at_docker_build`                                      | DevPod CLI (`devpod`)                                             |
-| `50-mise`             | `allow_hosts`                                              | `mise`                                                            |
-| `50-private-classA`   | `allow_networks`                                           | `10.0.0.0/8` (see [Allowed networks](#allowed-networks))          |
-| `50-private-classB`   | `allow_networks`                                           | `172.16.0.0/12`, including the host                               |
-| `50-private-classC`   | `allow_networks`                                           | `192.168.0.0/16`                                                  |
-| `60-microsoft`        | `allow_hosts`                                              | The Microsoft and GitHub container registries                     |
-| `70-git-scm`          | `allow_hosts`, `run_at_docker_build`                       | A newer Git, built from source with `mise` and asdf-git, and Rust |
-| `80-rust`             | `allow_hosts`, `run_at_docker_build`                       | Rust (`rustc` and `cargo`), installed with `mise`                 |
+| `13-debian`           | `allow_hosts`                                              | Debian package repositories                                       |
+| `15-mise`             | `allow_hosts`                                              | `mise`                                                            |
+| `17-git-scm`          | `allow_hosts`, `run_at_docker_build`                       | A newer Git, built from source with `mise` and asdf-git, and Rust |
+| `23-private-class-a`  | `allow_networks`                                           | `10.0.0.0/8` (see [Allowed networks](#allowed-networks))          |
+| `25-private-class-b`  | `allow_networks`                                           | `172.16.0.0/12`, including the host                               |
+| `27-private-class-c`  | `allow_networks`                                           | `192.168.0.0/16`                                                  |
+| `33-cdn-fastly`       | `allow_hosts`                                              | The Fastly CDN, which serves Debian, Rust and RubyGems            |
+| `35-google`           | `allow_hosts`                                              | Google APIs                                                       |
+| `37-microsoft`        | `allow_hosts`                                              | The Microsoft and GitHub container registries                     |
+| `43-ruby`             | `allow_hosts`, `run_at_docker_build`                       | Ruby, installed with `mise`, and RubyGems                         |
+| `45-nodejs`           | `allow_hosts`, `run_at_docker_build`                       | Node.js, installed with `mise`, and npm                           |
+| `47-rust`             | `allow_hosts`, `run_at_docker_build`                       | Rust (`rustc` and `cargo`), installed with `mise`                 |
+| `53-github`           | `allow_hosts`, `post_start_command`                        | GitHub, and its SSH host keys in `~/.ssh/known_hosts`             |
+| `57-gitlab`           | `allow_hosts`                                              | GitLab.com                                                        |
+| `63-anthropic`        | `allow_hosts`, `post_start_command`, `run_at_docker_build` | Claude Code, and `claude update` on every start                   |
+| `67-antigravity`      | `allow_hosts`, `run_at_docker_build`                       | Antigravity CLI                                                   |
+| `73-docker`           | `allow_hosts`                                              | Docker Hub                                                        |
+| `75-devcontainer-cli` | `run_at_docker_build`                                      | Dev Container CLI (`devcontainer`)                                |
+| `77-devpod`           | `run_at_docker_build`                                      | DevPod CLI (`devpod`)                                             |
+| `85-chromium`         | `run_at_docker_build`                                      | Chromium and Chromium Driver (`chromedriver`)                     |
 
 Rebuild the container after adding or changing a `run_at_docker_build` script.
 Only those scripts are part of the image build, so changing any other file in
@@ -225,8 +225,8 @@ home directory, the usual way to fill them is to put them in
 Thanks to the `docker-in-docker` feature, a project's own `devcontainer.json`
 can be built and started from inside this container with either CLI. The Dev
 Container CLI and the DevPod CLI are installed by
-`settings.d.example/41-devcontainer-cli` and `42-devpod`, so copy the one you
-use into `settings.d`, along with `40-docker` and `60-microsoft` for the
+`settings.d.example/75-devcontainer-cli` and `77-devpod`, so copy the one you
+use into `settings.d`, along with `73-docker` and `37-microsoft` for the
 registries:
 
 ```sh
@@ -234,7 +234,7 @@ devcontainer up --workspace-folder .
 devpod up .
 ```
 
-`42-devpod` registers the `docker` provider at image build time, so it is already
+`77-devpod` registers the `docker` provider at image build time, so it is already
 DevPod's default provider, so it targets the local Docker daemon and needs no
 further setup. Enter the workspace from a shell:
 
@@ -290,14 +290,14 @@ three settings, one range each; copy the ones you need to make the local
 network reachable:
 
 ```sh
-cp -Rp .devcontainer/settings.d.example/50-private-class* .devcontainer/settings.d/
+cp -Rp .devcontainer/settings.d.example/*-private-class-* .devcontainer/settings.d/
 ```
 
-| Directory           | Network          |
-| ------------------- | ---------------- |
-| `50-private-classA` | `10.0.0.0/8`     |
-| `50-private-classB` | `172.16.0.0/12`  |
-| `50-private-classC` | `192.168.0.0/16` |
+| Directory            | Network          |
+| -------------------- | ---------------- |
+| `23-private-class-a` | `10.0.0.0/8`     |
+| `25-private-class-b` | `172.16.0.0/12`  |
+| `27-private-class-c` | `192.168.0.0/16` |
 
 `172.16.0.0/12` matters even when no LAN is involved: the container's default
 gateway is the Docker bridge (usually `172.17.0.1`), so this is what lets it
@@ -310,7 +310,7 @@ gives nested containers falls in the same range.
 `docker run`, so `host.docker.internal` resolves to the host's address on the
 Docker bridge. Docker Desktop provides the name on its own, but Docker Engine on
 Linux does not without this. Since that address is in `172.16.0.0/12`, every
-port on it is reachable through the firewall once `50-private-classB` is in
+port on it is reachable through the firewall once `25-private-class-b` is in
 `settings.d/`:
 
 ```sh
@@ -327,7 +327,7 @@ cloud metadata service (`169.254.169.254`), which hands instance credentials to
 anything that asks it.
 
 This does trade away part of what an allowlist buys — every host on the local
-network becomes reachable on every port. Delete one of the `50-private-*`
+network becomes reachable on every port. Delete one of the `*-private-class-*`
 directories to close off that range, or all three to keep the container confined
 to the hosts printed by `allow_hosts`.
 

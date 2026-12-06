@@ -15,7 +15,7 @@ SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 
 # Install git, gh, glab, and other dependencies
 # libssl-dev through libgdbm-dev are the libraries that settings.d.example/
-# 09-ruby builds Ruby against.
+# 43-ruby builds Ruby against.
 RUN apt-get update && export DEBIAN_FRONTEND=noninteractive \
     && apt-get -y install --no-install-recommends \
     git \
@@ -56,12 +56,12 @@ RUN arch="$(dpkg --print-architecture)" \
 USER vscode
 ENV MISE_DATA_DIR=/home/vscode/.local/share/mise
 ENV MISE_CONFIG_DIR=/home/vscode/.config/mise
-# ~/.devcontainers/bin is where settings.d.example/41-devcontainer-cli installs
+# ~/.devcontainers/bin is where settings.d.example/75-devcontainer-cli installs
 # the Dev Container CLI.
 ENV PATH="/home/vscode/.local/bin:/home/vscode/.devcontainers/bin:/home/vscode/.local/share/mise/shims:${PATH}"
 
 # Ruby, Node.js, Rust and a Git built from source are not installed by default.
-# Copy 09-ruby, 14-nodejs, 80-rust or 70-git-scm from settings.d.example to
+# Copy 43-ruby, 45-nodejs, 47-rust or 17-git-scm from settings.d.example to
 # settings.d to have the run_at_docker_build step at the end of this file
 # install them.
 
@@ -83,7 +83,7 @@ RUN echo 'eval "$(mise activate bash)"' >> ~/.bashrc \
 # user's own settings can override the project's.
 #
 # The settings.d directories are filtered by the same name rule that
-# run-settings.sh applies, so that a copy such as "00-github.orig" is skipped.
+# run-settings.sh applies, so that a copy such as "53-github.orig" is skipped.
 #
 # The blocks are appended last, so that they run after the mise activation above
 # and can therefore override it. The globs expand in collation order, which is

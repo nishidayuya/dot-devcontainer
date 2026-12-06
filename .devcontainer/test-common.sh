@@ -43,7 +43,7 @@ check_rc_d zsh
 
 # Ruby, Node.js, Rust and a Git built from source are not part of the image by
 # default. CI copies every directory of settings.d.example into settings.d, and
-# the run_at_docker_build scripts of 09-ruby, 14-nodejs, 80-rust and 70-git-scm
+# the run_at_docker_build scripts of 43-ruby, 45-nodejs, 47-rust and 17-git-scm
 # install them while the image is built. "mise where" only looks up an installed
 # version and fails when there is none, so it proves that the Dockerfile ran
 # those scripts, without installing anything here.
@@ -68,7 +68,7 @@ cargo add anyhow
 cargo build
 cd -
 
-# Chromium is installed by 31-chromium/run_at_docker_build in the same way
+# Chromium is installed by 85-chromium/run_at_docker_build in the same way
 chromium --version
 chromedriver --version
 
@@ -124,11 +124,11 @@ check_connectivity "https://mirrors.edge.kernel.org/pub/software/scm/git/"
 #
 # Completing the TCP handshake is all that is being asked, so the listener does
 # no more than accept and close. It is the mise-managed Ruby because that is
-# what 09-ruby installs, and CI enables it: the image carries no python3, and a listener
-# that never starts refuses the connection exactly the way the firewall would,
-# which would make this check pass for the wrong reason. Root runs the real
-# binary rather than the shim on PATH, which would send mise looking at root's
-# own configuration.
+# what 43-ruby installs, and CI enables it: the image carries no python3, and a
+# listener that never starts refuses the connection exactly the way the firewall
+# would, which would make this check pass for the wrong reason. Root runs the
+# real binary rather than the shim on PATH, which would send mise looking at
+# root's own configuration.
 check_local_network() {
   local netns=dot_devcontainer_test
   local address=172.31.255.2
