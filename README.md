@@ -346,9 +346,9 @@ Three DevPod defaults are changed for this template:
 
 ### Using the AWS CLI
 
-`settings.d.example/87-aws-cli` installs AWS CLI v2 (`aws`) with the official
-installer, sets up its tab completion in bash and zsh, and lets the firewall
-through to the AWS service endpoints:
+`settings.d.example/87-aws-cli` installs AWS CLI v2 (`aws`) with `mise`, sets
+up its tab completion in bash and zsh, and lets the firewall through to the AWS
+service endpoints:
 
 ```sh
 cp -Rp .devcontainer/settings.d.example/87-aws-cli .devcontainer/settings.d/

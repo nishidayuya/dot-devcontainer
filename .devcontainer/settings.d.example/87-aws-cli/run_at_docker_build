@@ -2,21 +2,9 @@
 
 set -eu
 
-# Installs AWS CLI v2 with the official installer
-# (https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html).
-# It is a self-contained bundle with its own Python, so it needs nothing from
-# mise. The bundle goes to ~/.local/aws-cli, and the installer links aws and
-# aws_completer into ~/.local/bin, which the Dockerfile puts on PATH, so no sudo
-# is needed.
-#
-# uname -m prints x86_64 or aarch64, which are exactly the names AWS uses for
-# its Linux bundles.
-work_path="$(mktemp -d)"
-trap 'rm -rf "${work_path}"' EXIT
-
-curl -fsSL --retry 3 --retry-all-errors -o "${work_path}/awscliv2.zip" \
-  "https://awscli.amazonaws.com/awscli-exe-linux-$(uname -m).zip"
-unzip -q "${work_path}/awscliv2.zip" -d "${work_path}"
-"${work_path}/aws/install" \
-  --install-dir "${HOME}/.local/aws-cli" \
-  --bin-dir "${HOME}/.local/bin"
+# Installs AWS CLI v2 with mise. mise's aws-cli is the aqua package
+# aws/aws-cli, which on Linux downloads the official bundle from
+# awscli.amazonaws.com for this architecture and links aws and aws_completer
+# into the mise shims directory, which the Dockerfile puts on PATH. The bundle
+# carries its own Python, so it needs nothing else from the image.
+mise use -g aws-cli@latest

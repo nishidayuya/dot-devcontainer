@@ -76,6 +76,7 @@ chromedriver --version
 # a request signed and sent, and STS answers it with InvalidClientTokenId, which
 # proves that the endpoint is reachable through the firewall. Without the
 # allowed ranges the request fails with a connection error instead.
+mise where aws-cli
 aws --version
 aws_sts_stderr="$(
   AWS_ACCESS_KEY_ID=dummy AWS_SECRET_ACCESS_KEY=dummy \

@@ -20,8 +20,10 @@ set -eu
 # "aws s3" needs it, and with it every bucket of every customer: that is the
 # trade-off of this setting.
 #
-# awscli.amazonaws.com, which serves the installer, is on CloudFront and is
-# emitted as a domain instead. ip-ranges.amazonaws.com is emitted as well, so
+# awscli.amazonaws.com, which serves the bundle that "mise use -g
+# aws-cli@<version>" downloads, is on CloudFront and is emitted as a domain
+# instead. mise lists the versions through the GitHub API, which 53-github
+# allows. ip-ranges.amazonaws.com is emitted as well, so
 # that fetching the list still works when postStartCommand runs again in a
 # container whose firewall is already up.
 cat <<EOF
