@@ -11,7 +11,7 @@ EOF
 
 # https://knowledge.workspace.google.com/admin/security/obtain-google-ip-address-ranges
 #
-# Same reasoning as in 00-github: piping curl into another command reports only
+# Same reasoning as in 53-github: piping curl into another command reports only
 # the last command's status, which hides why the fetch failed. Fetch into a file
 # and let curl's own status stop the script.
 goog_json="$(mktemp)"

@@ -23,12 +23,26 @@ curl -fsSL --retry 3 --retry-all-errors "${TARBALL_URL}" | tar -xz --strip-compo
 if [ -f .devcontainer/.env.additional ]; then
   cp -p .devcontainer/.env.additional "${tmp_dir}/.devcontainer/.env.additional"
 fi
-# allow_hosts.d and allow_networks.d ship empty and hold the hosts and networks
-# this project chose, so carry them over the same way.
-for d in allow_hosts.d allow_networks.d; do
-  if [ -d ".devcontainer/${d}" ]; then
-    cp -Rp ".devcontainer/${d}/." "${tmp_dir}/.devcontainer/${d}/"
-  fi
+# settings.d ships empty and holds the settings this project chose, so carry it
+# over the same way.
+if [ -d .devcontainer/settings.d ]; then
+  cp -Rp .devcontainer/settings.d/. "${tmp_dir}/.devcontainer/settings.d/"
+fi
+# Before settings.d, the allowed hosts and networks lived in allow_hosts.d and
+# allow_networks.d, one script per file. Turn each of them into the same
+# script in a settings.d directory of the same name, e.g. allow_hosts.d/
+# 99-my-service into settings.d/99-my-service/allow_hosts, unless settings.d
+# already has one.
+for script_name in allow_hosts allow_networks; do
+  for path in ".devcontainer/${script_name}.d"/*; do
+    [ -f "${path}" ] || continue
+    name="${path##*/}"
+    setting_path="${tmp_dir}/.devcontainer/settings.d/${name}"
+    [ -e "${setting_path}/${script_name}" ] && continue
+    mkdir -p "${setting_path}"
+    cp -p "${path}" "${setting_path}/${script_name}"
+    echo "Moved ${path} to .devcontainer/settings.d/${name}/${script_name}."
+  done
 done
 
 # Replace the existing .devcontainer directory only after the download
