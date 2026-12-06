@@ -18,7 +18,10 @@
     "source=${localEnv:DOT_DEVCONTAINER_HOME},target=/dev_container_home,type=bind,consistency=cached"
   ],
   "containerEnv": {
-    "DOT_DEVCONTAINER_HOME": "/dev_container_home"
+    "DOT_DEVCONTAINER_HOME": "/dev_container_home",
+    // ~/.bashrc and ~/.zshrc source the dot.bashrc and dot.zshrc files of this
+    // directory (see the Dockerfile).
+    "DOT_DEVCONTAINER_SETTINGS_PATH": "${containerWorkspaceFolder}/.devcontainer/settings.d"
   },
   "capAdd": [
     "NET_ADMIN"

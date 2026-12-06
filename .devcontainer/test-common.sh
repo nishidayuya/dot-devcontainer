@@ -6,13 +6,12 @@
 
 set -eux
 
-# The Dockerfile appends a loader for ~/.bashrc.d and ~/.bashrc.local.d, and
-# for ~/.zshrc.d and ~/.zshrc.local.d, to each rc file, and link-dot-rc.sh fills
-# ~/.bashrc.d and ~/.zshrc.d from the dot.bashrc and dot.zshrc files of
-# settings.d. Check that an interactive shell sources the settings.d ones first,
-# then the local drop-ins in alphabetical order, that a setting removed from
-# settings.d is dropped by the next link-dot-rc.sh, and that the shell still
-# starts cleanly once the local directory is gone.
+# The Dockerfile appends a loader for settings.d/*/dot.bashrc and
+# ~/.bashrc.local.d, and for settings.d/*/dot.zshrc and ~/.zshrc.local.d, to
+# each rc file. Check that an interactive shell sources the settings.d one
+# first, then the local drop-ins in alphabetical order, that a setting removed
+# from settings.d is no longer sourced, and that the shell still starts cleanly
+# once the local directory is gone.
 #
 # Only the last line of the output is compared, because an interactive shell is
 # free to print a banner or a warning of its own before it gets to the echo.
@@ -26,7 +25,6 @@ check_rc_d() {
 
   mkdir -p "$setting_path"
   echo 'dot_devcontainer_rc_d="${dot_devcontainer_rc_d:-}s"' > "$setting_path/dot.${shell}rc"
-  "$(dirname "$0")/link-dot-rc.sh"
 
   mkdir -p "$dir"
   echo 'dot_devcontainer_rc_d="${dot_devcontainer_rc_d:-}b"' > "$dir/20-b"
@@ -34,7 +32,6 @@ check_rc_d() {
   test "$("$shell" -i -c "$marker" 2>/dev/null | tail -n 1)" = "rc_d=[sab]"
 
   rm -r "$setting_path"
-  "$(dirname "$0")/link-dot-rc.sh"
   test "$("$shell" -i -c "$marker" 2>/dev/null | tail -n 1)" = "rc_d=[ab]"
 
   rm -r "$dir"

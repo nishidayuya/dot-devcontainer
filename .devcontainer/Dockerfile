@@ -113,21 +113,25 @@ RUN mise use -g ruby@latest
 RUN echo 'eval "$(mise activate bash)"' >> ~/.bashrc \
     && echo 'eval "$(mise activate zsh)"' >> ~/.zshrc
 
-# Load ~/.bashrc.d and ~/.bashrc.local.d, and ~/.zshrc.d and ~/.zshrc.local.d
-# A drop-in directory keeps per-project or per-user shell settings out of the rc
-# file itself, so that they can be added without editing anything the image
-# ships. ~/.bashrc.d and ~/.zshrc.d hold the dot.bashrc and dot.zshrc files of
-# .devcontainer/settings.d (see link-dot-rc.sh), and ~/.bashrc.local.d and
-# ~/.zshrc.local.d are symlinked in from /dev_container_home (see
-# link-dev-container-home.sh). The local ones come last, so that a user's own
-# settings can override the project's.
+# Load settings.d/*/dot.bashrc and ~/.bashrc.local.d, and settings.d/*/dot.zshrc
+# and ~/.zshrc.local.d
+# These keep per-project and per-user shell settings out of the rc file itself,
+# so that they can be added without editing anything the image ships.
+# DOT_DEVCONTAINER_SETTINGS_PATH is set by devcontainer.json to the workspace's
+# .devcontainer/settings.d, so an edit to a dot.bashrc takes effect in the next
+# shell. ~/.bashrc.local.d and ~/.zshrc.local.d are symlinked in from
+# /dev_container_home (see link-dev-container-home.sh), and come last so that a
+# user's own settings can override the project's.
+#
+# The settings.d directories are filtered by the same name rule that
+# run-settings.sh applies, so that a copy such as "00-github.orig" is skipped.
 #
 # The blocks are appended last, so that they run after the mise activation above
-# and can therefore override it. The glob expands in collation order, which is
-# how the files are sourced alphabetically, and it also expands to nothing
-# useful when the directory is empty: bash leaves the pattern as it is and the
-# -f test rejects it, while zsh's (N) qualifier drops it. A missing directory is
-# not an error either.
+# and can therefore override it. The globs expand in collation order, which is
+# how the files are sourced alphabetically, and they also expand to nothing
+# useful when nothing matches: bash leaves the pattern as it is and the -f test
+# rejects it, while zsh's (N) qualifier drops it. A missing directory is not an
+# error either.
 #
 # The whole thing is one heredoc so that the two blocks read the way they end up
 # in the rc files. It needs BuildKit, which every builder this image is built
@@ -135,28 +139,40 @@ RUN echo 'eval "$(mise activate bash)"' >> ~/.bashrc \
 RUN <<'DOCKERFILE_RUN'
 cat >> ~/.bashrc <<'BASHRC'
 
-# Source every file in ~/.bashrc.d and then in ~/.bashrc.local.d, each in
-# alphabetical order.
-for __rc_d in ~/.bashrc.d ~/.bashrc.local.d; do
-  [ -d "$__rc_d" ] || continue
-  for __rc in "$__rc_d"/*; do
+# Source .devcontainer/settings.d/*/dot.bashrc and then every file in
+# ~/.bashrc.local.d, each in alphabetical order.
+if [ -n "${DOT_DEVCONTAINER_SETTINGS_PATH:-}" ]; then
+  for __rc in "$DOT_DEVCONTAINER_SETTINGS_PATH"/*/dot.bashrc; do
+    __name="${__rc%/*}"
+    case "${__name##*/}" in
+      *[!A-Za-z0-9_-]*) continue ;;
+    esac
     [ -f "$__rc" ] && . "$__rc"
   done
+fi
+for __rc in ~/.bashrc.local.d/*; do
+  [ -f "$__rc" ] && . "$__rc"
 done
-unset __rc_d __rc
+unset __rc __name
 BASHRC
 
 cat >> ~/.zshrc <<'ZSHRC'
 
-# Source every file in ~/.zshrc.d and then in ~/.zshrc.local.d, each in
-# alphabetical order.
-for __rc_d in ~/.zshrc.d ~/.zshrc.local.d; do
-  [ -d "$__rc_d" ] || continue
-  for __rc in "$__rc_d"/*(N); do
+# Source .devcontainer/settings.d/*/dot.zshrc and then every file in
+# ~/.zshrc.local.d, each in alphabetical order.
+if [ -n "${DOT_DEVCONTAINER_SETTINGS_PATH:-}" ]; then
+  for __rc in "$DOT_DEVCONTAINER_SETTINGS_PATH"/*/dot.zshrc(N); do
+    __name="${__rc%/*}"
+    case "${__name##*/}" in
+      *[!A-Za-z0-9_-]*) continue ;;
+    esac
     [ -f "$__rc" ] && . "$__rc"
   done
+fi
+for __rc in ~/.zshrc.local.d/*(N); do
+  [ -f "$__rc" ] && . "$__rc"
 done
-unset __rc_d __rc
+unset __rc __name
 ZSHRC
 DOCKERFILE_RUN
 

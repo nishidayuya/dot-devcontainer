@@ -9,6 +9,5 @@ set -eu
 # after them, run behind.
 .devcontainer/firewall.sh
 .devcontainer/link-dev-container-home.sh
-.devcontainer/link-dot-rc.sh
 
 exec .devcontainer/run-settings.sh post_start_command

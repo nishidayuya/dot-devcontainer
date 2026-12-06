@@ -93,7 +93,6 @@ it is resolved on the host.
 3. `.devcontainer/post_start_command.sh` runs automatically on start:
    - `.devcontainer/firewall.sh` applies the firewall rules (see [Firewall Configuration](#firewall-configuration)).
    - `.devcontainer/link-dev-container-home.sh` creates symlinks in the container home directory (`/home/vscode`) for every entry directly under `/dev_container_home`. Entries with the same name in the home directory are replaced by the symlinks.
-   - `.devcontainer/link-dot-rc.sh` links the `dot.bashrc` and `dot.zshrc` files of `.devcontainer/settings.d/` into `~/.bashrc.d/` and `~/.zshrc.d/` (see [Customizing the shell](#customizing-the-shell)).
    - Then the `post_start_command` script of every directory in `.devcontainer/settings.d/` runs (see [Settings](#settings)).
 
 Before the container is created, `.devcontainer/initialize_command.sh` runs on
@@ -195,20 +194,17 @@ every container on the host, so any other container that sets
 
 ### Customizing the shell
 
-`~/.bashrc` ends with a loop that sources every file in `~/.bashrc.d/` and
-then every file in `~/.bashrc.local.d/`, each in alphabetical order, and
-`~/.zshrc` does the same with `~/.zshrc.d/` and `~/.zshrc.local.d/`. All of
-them are optional: a missing or empty one is simply skipped, and so is anything
-in them that is not a regular file. Because they are sourced last, they can
-override the `mise` activation that the image sets up.
+`~/.bashrc` ends with loops that source
+`.devcontainer/settings.d/{number}-{name}/dot.bashrc` and then every file in
+`~/.bashrc.local.d/`, each in alphabetical order, and `~/.zshrc` does the same
+with `dot.zshrc` and `~/.zshrc.local.d/`. All of them are optional: a missing
+one is simply skipped, and so is anything that is not a regular file. Because
+they are sourced last, they can override the `mise` activation that the image
+sets up.
 
-`~/.bashrc.d/` and `~/.zshrc.d/` hold the project's shell settings. On every
-start, `link-dot-rc.sh` links `.devcontainer/settings.d/{number}-{name}/dot.bashrc`
-to `~/.bashrc.d/{number}-{name}`, and `dot.zshrc` to `~/.zshrc.d/{number}-{name}`
-the same way. The links point into the workspace, so an edit takes effect in the
-next shell, and the links of a setting removed from `settings.d` are dropped on
-the next start. Every symlink in those directories is replaced this way, so
-keep your own files in the `.local.d` directories instead.
+The `dot.bashrc` and `dot.zshrc` files hold the project's shell settings. They
+are read straight from the workspace, through `DOT_DEVCONTAINER_SETTINGS_PATH`
+that `devcontainer.json` sets, so an edit takes effect in the next shell.
 
 `~/.bashrc.local.d/` and `~/.zshrc.local.d/` hold your own settings, and come
 after the project's so that they can override them. Because they live in the
