@@ -14,6 +14,8 @@ FROM mcr.microsoft.com/devcontainers/base:debian-13
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 
 # Install git, gh, glab, Chromium, and other dependencies
+# libssl-dev through libgdbm-dev are the libraries that settings.d.example/
+# 09-ruby builds Ruby against.
 RUN apt-get update && export DEBIAN_FRONTEND=noninteractive \
     && apt-get -y install --no-install-recommends \
     git \
@@ -60,11 +62,10 @@ ENV MISE_CONFIG_DIR=/home/vscode/.config/mise
 # the Dev Container CLI.
 ENV PATH="/home/vscode/.local/bin:/home/vscode/.devcontainers/bin:/home/vscode/.local/share/mise/shims:${PATH}"
 
-# Install tools
-RUN mise use -g ruby@latest
-# Node.js, Rust and a Git built from source are not installed by default. Copy
-# 14-nodejs, 80-rust or 70-git-scm from settings.d.example to settings.d to
-# have the run_at_docker_build step at the end of this file install them.
+# Ruby, Node.js, Rust and a Git built from source are not installed by default.
+# Copy 09-ruby, 14-nodejs, 80-rust or 70-git-scm from settings.d.example to
+# settings.d to have the run_at_docker_build step at the end of this file
+# install them.
 
 # Setup shell for mise
 # The single quotes are deliberate: mise has to be activated when the shell

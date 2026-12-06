@@ -41,15 +41,17 @@ check_rc_d() {
 check_rc_d bash
 check_rc_d zsh
 
-ruby --version
-gem install rake
-
-# Node.js, Rust and a Git built from source are not part of the image by
+# Ruby, Node.js, Rust and a Git built from source are not part of the image by
 # default. CI copies every directory of settings.d.example into settings.d, and
-# the run_at_docker_build scripts of 14-nodejs, 80-rust and 70-git-scm install
-# them while the image is built. "mise where" only looks up an installed
+# the run_at_docker_build scripts of 09-ruby, 14-nodejs, 80-rust and 70-git-scm
+# install them while the image is built. "mise where" only looks up an installed
 # version and fails when there is none, so it proves that the Dockerfile ran
 # those scripts, without installing anything here.
+mise where ruby
+ruby --version
+# gem has to reach RubyGems through the firewall
+gem install rake
+
 mise where node
 node --version
 # npm itself has to work through the firewall
@@ -118,7 +120,7 @@ check_connectivity "https://mirrors.edge.kernel.org/pub/software/scm/git/"
 #
 # Completing the TCP handshake is all that is being asked, so the listener does
 # no more than accept and close. It is the mise-managed Ruby because that is
-# what the Dockerfile installs: the image carries no python3, and a listener
+# what 09-ruby installs, and CI enables it: the image carries no python3, and a listener
 # that never starts refuses the connection exactly the way the firewall would,
 # which would make this check pass for the wrong reason. Root runs the real
 # binary rather than the shim on PATH, which would send mise looking at root's

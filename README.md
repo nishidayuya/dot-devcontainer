@@ -20,7 +20,7 @@ A Dev Container configuration template pre-installed with `mise`, featuring netw
 ## Stack
 
 - **OS:** Debian 13 (Bookworm)
-- **Package Managers:** `apt`, `gem` (`npm` and `cargo` are available once Node.js and Rust are enabled in the `Dockerfile`)
+- **Package Managers:** `apt` (`gem`, `npm` and `cargo` are available once Ruby, Node.js and Rust are installed through `09-ruby`, `14-nodejs` and `80-rust`)
 - **Key Tools:**
   - `mise`
   - `gh` (GitHub CLI)
@@ -143,6 +143,7 @@ The example settings are:
 | `00-github`                   | `allow_hosts`, `post_start_command`  | GitHub, and its SSH host keys in `~/.ssh/known_hosts`             |
 | `01-cdn-fastly`               | `allow_hosts`                        | The Fastly CDN, which serves Debian, Rust and RubyGems            |
 | `02-gitlab`                   | `allow_hosts`                        | GitLab.com                                                        |
+| `09-ruby`                     | `allow_hosts`, `run_at_docker_build` | Ruby, installed with `mise`                                       |
 | `10-package-manager-rubygems` | `allow_hosts`                        | RubyGems                                                          |
 | `14-nodejs`                   | `allow_hosts`, `run_at_docker_build` | Node.js, installed with `mise`                                    |
 | `15-package-manager-npm`      | `allow_hosts`                        | npm                                                               |
