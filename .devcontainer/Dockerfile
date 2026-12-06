@@ -61,8 +61,6 @@ ENV MISE_CONFIG_DIR=/home/vscode/.config/mise
 ENV PATH="/home/vscode/.local/bin:/home/vscode/.devcontainers/bin:/home/vscode/.local/share/mise/shims:${PATH}"
 
 # Install tools
-# Antigravity CLI is distributed as a native binary (installed to ~/.local/bin/agy), not via npm
-RUN curl -fsSL --retry 3 --retry-all-errors https://antigravity.google/cli/install.sh | bash
 RUN mise use -g ruby@latest
 # Node.js, Rust and a Git built from source are not installed by default. Copy
 # 14-nodejs, 80-rust or 70-git-scm from settings.d.example to settings.d to

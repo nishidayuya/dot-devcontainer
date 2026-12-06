@@ -3,12 +3,12 @@
 [![License X11](https://img.shields.io/badge/license-X11-blue.svg)](https://raw.githubusercontent.com/nishidayuya/dot-devcontainer/main/LICENSE.txt)
 [![Latest tag](https://img.shields.io/github/v/tag/nishidayuya/dot-devcontainer)](https://github.com/nishidayuya/dot-devcontainer/tags)
 
-A Dev Container configuration template pre-installed with `mise` and `Antigravity CLI`, featuring network access control (allowlist approach) via firewall.
+A Dev Container configuration template pre-installed with `mise`, featuring network access control (allowlist approach) via firewall.
 
 ## Features
 
 - **Tool Management:** Manage Node.js, Ruby, and other tools using `mise`.
-- **AI Integration:** Comes with `Antigravity CLI` (`agy`) pre-installed.
+- **AI Integration:** `Claude Code` (`claude`) and `Antigravity CLI` (`agy`) can be installed through `settings.d.example/16-anthropic` and `21-antigravity`.
 - **Nested dev containers:** The `Dev Container CLI` (`devcontainer`) and the `DevPod CLI` (`devpod`) can be installed through `settings.d.example/41-devcontainer-cli` and `42-devpod`, so a project's dev container can be built and started from inside this one.
 - **Security:** Outbound network traffic is restricted using `iptables` to only allow connections to specified hosts.
 - **Self-contained settings:** Each directory in `.devcontainer/settings.d/` is one setting that can allow hosts and networks through the firewall, install tools at image build time, and run commands on the host or on start. Copying one directory from `.devcontainer/settings.d.example/` is all it takes to enable a service such as GitHub or Rust.
@@ -29,7 +29,7 @@ A Dev Container configuration template pre-installed with `mise` and `Antigravit
   - `devcontainer` (Dev Container CLI, through `41-devcontainer-cli`)
   - `devpod` (DevPod CLI, with the built-in `docker` provider, through `42-devpod`)
   - `Claude Code` (through `16-anthropic`)
-  - `Antigravity CLI`
+  - `Antigravity CLI` (through `21-antigravity`)
   - `Chromium` & `Chromium Driver`
 
 ## Usage
@@ -148,7 +148,7 @@ The example settings are:
 | `15-package-manager-npm`      | `allow_hosts`                        | npm                                                               |
 | `16-anthropic`                | `allow_hosts`, `post_start_command`, `run_at_docker_build` | Claude Code, and `claude update` on every start |
 | `20-google`                   | `allow_hosts`                        | Google APIs                                                       |
-| `21-antigravity`              | `allow_hosts`                        | Antigravity CLI                                                   |
+| `21-antigravity`              | `allow_hosts`, `run_at_docker_build` | Antigravity CLI                                                   |
 | `30-debian`                   | `allow_hosts`                        | Debian package repositories                                       |
 | `40-docker`                   | `allow_hosts`                        | Docker Hub                                                        |
 | `41-devcontainer-cli`         | `run_at_docker_build`                | Dev Container CLI (`devcontainer`)                                |
