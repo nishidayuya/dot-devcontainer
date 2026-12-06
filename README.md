@@ -9,7 +9,7 @@ A Dev Container configuration template pre-installed with `mise` and `Antigravit
 
 - **Tool Management:** Manage Node.js, Ruby, and other tools using `mise`.
 - **AI Integration:** Comes with `Antigravity CLI` (`agy`) pre-installed.
-- **Nested dev containers:** Both the `Dev Container CLI` (`devcontainer`) and the `DevPod CLI` (`devpod`) are pre-installed, so a project's dev container can be built and started from inside this one.
+- **Nested dev containers:** The `Dev Container CLI` (`devcontainer`) can be installed through `settings.d.example/41-devcontainer-cli`, and the `DevPod CLI` (`devpod`) is pre-installed, so a project's dev container can be built and started from inside this one.
 - **Security:** Outbound network traffic is restricted using `iptables` to only allow connections to specified hosts.
 - **Self-contained settings:** Each directory in `.devcontainer/settings.d/` is one setting that can allow hosts and networks through the firewall, install tools at image build time, and run commands on the host or on start. Copying one directory from `.devcontainer/settings.d.example/` is all it takes to enable a service such as GitHub or Rust.
 - **Local network access:** The private ranges of RFC 1918 are reachable on every port, so a service running on the host or on another machine on the LAN can be used from inside the container. The host itself is reachable as `host.docker.internal`, on Linux as well as on Docker Desktop.
@@ -26,7 +26,7 @@ A Dev Container configuration template pre-installed with `mise` and `Antigravit
   - `gh` (GitHub CLI)
   - `glab` (GitLab CLI)
   - `docker-in-docker`
-  - `devcontainer` (Dev Container CLI)
+  - `devcontainer` (Dev Container CLI, through `41-devcontainer-cli`)
   - `devpod` (DevPod CLI, with the built-in `docker` provider)
   - `Antigravity CLI`
   - `Chromium` & `Chromium Driver`
@@ -150,6 +150,7 @@ The example settings are:
 | `21-antigravity`              | `allow_hosts`                        | Antigravity CLI                                                   |
 | `30-debian`                   | `allow_hosts`                        | Debian package repositories                                       |
 | `40-docker`                   | `allow_hosts`                        | Docker Hub                                                        |
+| `41-devcontainer-cli`         | `run_at_docker_build`                | Dev Container CLI (`devcontainer`)                                |
 | `50-mise`                     | `allow_hosts`                        | `mise`                                                            |
 | `50-private-classA`           | `allow_networks`                     | `10.0.0.0/8` (see [Allowed networks](#allowed-networks))          |
 | `50-private-classB`           | `allow_networks`                     | `172.16.0.0/12`, including the host                               |
@@ -220,7 +221,10 @@ home directory, the usual way to fill them is to put them in
 ### Running a dev container from inside the container
 
 Thanks to the `docker-in-docker` feature, a project's own `devcontainer.json`
-can be built and started from inside this container with either CLI:
+can be built and started from inside this container with either CLI. The Dev
+Container CLI is installed by `settings.d.example/41-devcontainer-cli`, so copy
+it into `settings.d`, along with `40-docker` and `60-microsoft` for the
+registries:
 
 ```sh
 devcontainer up --workspace-folder .

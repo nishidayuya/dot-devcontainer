@@ -56,6 +56,8 @@ RUN arch="$(dpkg --print-architecture)" \
 USER vscode
 ENV MISE_DATA_DIR=/home/vscode/.local/share/mise
 ENV MISE_CONFIG_DIR=/home/vscode/.config/mise
+# ~/.devcontainers/bin is where settings.d.example/41-devcontainer-cli installs
+# the Dev Container CLI.
 ENV PATH="/home/vscode/.local/bin:/home/vscode/.devcontainers/bin:/home/vscode/.local/share/mise/shims:${PATH}"
 
 # DevPod reports anonymous usage statistics unless told not to. The firewall
@@ -64,9 +66,6 @@ ENV PATH="/home/vscode/.local/bin:/home/vscode/.devcontainers/bin:/home/vscode/.
 ENV DEVPOD_DISABLE_TELEMETRY=true
 
 # Install tools
-# Dev Container CLI is installed with the standalone script, which bundles its
-# own Node.js runtime (https://github.com/devcontainers/cli#install-script)
-RUN curl -fsSL --retry 3 --retry-all-errors https://raw.githubusercontent.com/devcontainers/cli/main/scripts/install.sh | sh
 # DevPod CLI runs the same devcontainer.json on a pluggable backend. It ships as
 # a single static binary (https://devpod.sh/docs/getting-started/install), and
 # the built-in "docker" provider is registered here so that it targets the local
