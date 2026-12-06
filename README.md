@@ -62,6 +62,91 @@ For [`git-cococo`](https://github.com/nishidayuya/git-cococo) junkies:
 DOT_DEVCONTAINER_REF="$(git ls-remote https://github.com/nishidayuya/dot-devcontainer.git refs/heads/main | awk '{print($1)}')" && git cococo sh -eux -c "curl -fsSL --retry 3 --retry-all-errors https://github.com/nishidayuya/dot-devcontainer/raw/$DOT_DEVCONTAINER_REF/install.sh | DOT_DEVCONTAINER_REF=$DOT_DEVCONTAINER_REF sh"
 ```
 
+### Upgrading from a version without `settings.d`
+
+Versions before `settings.d` kept the allowed hosts and networks in
+`.devcontainer/allow_hosts.d/` and `.devcontainer/allow_networks.d/`, ran the
+scripts in `initialize_command.d/` and `post_start_command.d/`, and installed
+Ruby, Claude Code, Antigravity CLI, Chromium, the Dev Container CLI and the
+DevPod CLI in the `Dockerfile`. To move such a project over:
+
+1. Run `install.sh` of the new version in the project root, as in
+   [Install into an existing project](#install-into-an-existing-project).
+   Fetch `install.sh` from the same ref, since only the new one carries the old
+   settings over: it turns each `allow_hosts.d/<name>` into
+   `settings.d/<name>/allow_hosts` and each `allow_networks.d/<name>` into
+   `settings.d/<name>/allow_networks`, prints `Moved ...` for each of them, and
+   keeps `.env.additional`. Scripts you added to `initialize_command.d/` or
+   `post_start_command.d/` are not carried over; put them back as
+   `settings.d/<name>/initialize_command` or `post_start_command`.
+
+2. Bring `settings.d/` in line with `settings.d.example/`. The carried-over
+   directories keep their old names, such as `00-github`, and hold nothing but
+   `allow_hosts` or `allow_networks`, so nothing installs the tools the old
+   `Dockerfile` did. If you used the old example files unchanged, delete them
+   and copy the new examples instead, keeping the settings of your own:
+
+   ```sh
+   cd .devcontainer/settings.d
+   # Check with ls first that these are the unchanged old examples.
+   rm -r 00-github 01-cdn-fastly 02-gitlab 10-package-manager-rubygems 14-nodejs \
+     15-package-manager-npm 16-anthropic 20-google 21-antigravity 30-debian \
+     40-docker 50-mise 50-private-classA 50-private-classB 50-private-classC \
+     60-microsoft 70-git-scm 80-rust
+   # The tools and hosts the old version came with
+   for d in 13-debian 15-mise 23-private-class-a 25-private-class-b \
+     27-private-class-c 33-cdn-fastly 35-google 37-microsoft 43-ruby 53-github \
+     57-gitlab 63-anthropic 67-antigravity 73-docker 75-devcontainer-cli \
+     77-devpod 85-chromium; do
+     cp -Rp "../settings.d.example/$d" .
+   done
+   ```
+
+   If you edited an old example, rename its directory to the new name instead,
+   and copy the scripts it lacks from the new example. The old names map to the
+   new ones as follows; `10-package-manager-rubygems` and
+   `15-package-manager-npm` are now part of `43-ruby` and `45-nodejs`.
+
+   | Old                           | New                  |
+   | ----------------------------- | -------------------- |
+   | `00-github`                   | `53-github`          |
+   | `01-cdn-fastly`               | `33-cdn-fastly`      |
+   | `02-gitlab`                   | `57-gitlab`          |
+   | `10-package-manager-rubygems` | `43-ruby`            |
+   | `14-nodejs`                   | `45-nodejs`          |
+   | `15-package-manager-npm`      | `45-nodejs`          |
+   | `16-anthropic`                | `63-anthropic`       |
+   | `20-google`                   | `35-google`          |
+   | `21-antigravity`              | `67-antigravity`     |
+   | `30-debian`                   | `13-debian`          |
+   | `40-docker`                   | `73-docker`          |
+   | `50-mise`                     | `15-mise`            |
+   | `50-private-classA`           | `23-private-class-a` |
+   | `50-private-classB`           | `25-private-class-b` |
+   | `50-private-classC`           | `27-private-class-c` |
+   | `60-microsoft`                | `37-microsoft`       |
+   | `70-git-scm`                  | `17-git-scm`         |
+   | `80-rust`                     | `47-rust`            |
+
+   `45-nodejs`, `47-rust` and `17-git-scm` were not installed by the old
+   `Dockerfile` either, so the loop above leaves them out. Copy them if you want
+   Node.js, Rust or a Git built from source in the image.
+
+3. Rebuild the container, since both the image and `devcontainer.json` have
+   changed: `Dev Containers: Rebuild Container` in VS Code, or for DevPod:
+
+   ```sh
+   devpod up . --recreate
+   ```
+
+   Do not pass `--reset`, which removes the workspace sources too.
+
+If the DevPod workspace was created from a Git repository rather than a local
+folder, `.devcontainer` lives in the clone inside the workspace. Do the first
+two steps in the project repository, commit, and bring the change into the
+workspace before rebuilding. `settings.d/` is not tracked by git, so it has to
+be prepared inside the workspace as well.
+
 ### Preparing `DOT_DEVCONTAINER_HOME`
 
 This Dev Container does not mount your host home directory. Instead, prepare a
