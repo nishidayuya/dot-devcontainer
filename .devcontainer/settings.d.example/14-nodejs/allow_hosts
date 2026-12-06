@@ -2,7 +2,10 @@
 
 set -eu
 
-# Node.js runtimes are downloaded from nodejs.org by "mise use -g node@<version>"
-cat <<EOF
+sed -E -e '/^\s*#|^\s*$/ d' <<EOF
+# Node.js runtimes, downloaded by "mise use -g node@<version>"
 nodejs.org
+
+# The npm registry, for "npm install"
+registry.npmjs.org
 EOF
