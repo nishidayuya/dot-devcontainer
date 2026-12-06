@@ -60,42 +60,7 @@ ENV MISE_CONFIG_DIR=/home/vscode/.config/mise
 # the Dev Container CLI.
 ENV PATH="/home/vscode/.local/bin:/home/vscode/.devcontainers/bin:/home/vscode/.local/share/mise/shims:${PATH}"
 
-# DevPod reports anonymous usage statistics unless told not to. The firewall
-# blocks that endpoint anyway, so turn it off rather than have every invocation
-# wait on a rejected connection.
-ENV DEVPOD_DISABLE_TELEMETRY=true
-
 # Install tools
-# DevPod CLI runs the same devcontainer.json on a pluggable backend. It ships as
-# a single static binary (https://devpod.sh/docs/getting-started/install), and
-# the built-in "docker" provider is registered here so that it targets the local
-# Docker daemon provided by the docker-in-docker feature. That provider is
-# embedded in the binary, so adding it needs no network access.
-#
-# Git credential and ssh signature forwarding are turned off because both work
-# by rewriting ~/.gitconfig inside the workspace. Here that file is a symlink
-# into /dev_container_home (see link-dev-container-home.sh), so
-# DevPod would edit the shared configuration on the host and leave behind a
-# credential helper and a gpg.ssh.program pointing at paths that only exist
-# inside the workspace, breaking git outside of it.
-#
-# The default IDE is set to "none" because DevPod otherwise falls back to
-# opening VS Code, and there is none to open in here. "devpod up" then just
-# starts the workspace, and "devpod ssh" is how you enter it.
-#
-# The binary is downloaded straight to its final location: DevPod itself uses
-# /tmp/devpod as a working directory, so staging the download there would make
-# every later "mkdir /tmp/devpod" fail with "not a directory".
-RUN arch="$(dpkg --print-architecture)" \
-    && install -d -m 0755 /home/vscode/.local/bin \
-    && curl -fsSL --retry 3 --retry-all-errors -o /home/vscode/.local/bin/devpod \
-      "https://github.com/loft-sh/devpod/releases/latest/download/devpod-linux-${arch}" \
-    && chmod 0755 /home/vscode/.local/bin/devpod \
-    && devpod provider add docker \
-    && devpod context set-options \
-      -o SSH_INJECT_GIT_CREDENTIALS=false \
-      -o GIT_SSH_SIGNATURE_FORWARDING=false \
-    && devpod ide use none
 # Install Claude Code via the native installer (https://code.claude.com/docs/ja/quickstart)
 RUN curl -fsSL --retry 3 --retry-all-errors https://claude.ai/install.sh | bash
 # Antigravity CLI is distributed as a native binary (installed to ~/.local/bin/agy), not via npm

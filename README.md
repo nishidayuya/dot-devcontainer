@@ -9,7 +9,7 @@ A Dev Container configuration template pre-installed with `mise` and `Antigravit
 
 - **Tool Management:** Manage Node.js, Ruby, and other tools using `mise`.
 - **AI Integration:** Comes with `Antigravity CLI` (`agy`) pre-installed.
-- **Nested dev containers:** The `Dev Container CLI` (`devcontainer`) can be installed through `settings.d.example/41-devcontainer-cli`, and the `DevPod CLI` (`devpod`) is pre-installed, so a project's dev container can be built and started from inside this one.
+- **Nested dev containers:** The `Dev Container CLI` (`devcontainer`) and the `DevPod CLI` (`devpod`) can be installed through `settings.d.example/41-devcontainer-cli` and `42-devpod`, so a project's dev container can be built and started from inside this one.
 - **Security:** Outbound network traffic is restricted using `iptables` to only allow connections to specified hosts.
 - **Self-contained settings:** Each directory in `.devcontainer/settings.d/` is one setting that can allow hosts and networks through the firewall, install tools at image build time, and run commands on the host or on start. Copying one directory from `.devcontainer/settings.d.example/` is all it takes to enable a service such as GitHub or Rust.
 - **Local network access:** The private ranges of RFC 1918 are reachable on every port, so a service running on the host or on another machine on the LAN can be used from inside the container. The host itself is reachable as `host.docker.internal`, on Linux as well as on Docker Desktop.
@@ -27,7 +27,7 @@ A Dev Container configuration template pre-installed with `mise` and `Antigravit
   - `glab` (GitLab CLI)
   - `docker-in-docker`
   - `devcontainer` (Dev Container CLI, through `41-devcontainer-cli`)
-  - `devpod` (DevPod CLI, with the built-in `docker` provider)
+  - `devpod` (DevPod CLI, with the built-in `docker` provider, through `42-devpod`)
   - `Antigravity CLI`
   - `Chromium` & `Chromium Driver`
 
@@ -151,6 +151,7 @@ The example settings are:
 | `30-debian`                   | `allow_hosts`                        | Debian package repositories                                       |
 | `40-docker`                   | `allow_hosts`                        | Docker Hub                                                        |
 | `41-devcontainer-cli`         | `run_at_docker_build`                | Dev Container CLI (`devcontainer`)                                |
+| `42-devpod`                   | `run_at_docker_build`                | DevPod CLI (`devpod`)                                             |
 | `50-mise`                     | `allow_hosts`                        | `mise`                                                            |
 | `50-private-classA`           | `allow_networks`                     | `10.0.0.0/8` (see [Allowed networks](#allowed-networks))          |
 | `50-private-classB`           | `allow_networks`                     | `172.16.0.0/12`, including the host                               |
@@ -222,8 +223,9 @@ home directory, the usual way to fill them is to put them in
 
 Thanks to the `docker-in-docker` feature, a project's own `devcontainer.json`
 can be built and started from inside this container with either CLI. The Dev
-Container CLI is installed by `settings.d.example/41-devcontainer-cli`, so copy
-it into `settings.d`, along with `40-docker` and `60-microsoft` for the
+Container CLI and the DevPod CLI are installed by
+`settings.d.example/41-devcontainer-cli` and `42-devpod`, so copy the one you
+use into `settings.d`, along with `40-docker` and `60-microsoft` for the
 registries:
 
 ```sh
@@ -231,7 +233,7 @@ devcontainer up --workspace-folder .
 devpod up .
 ```
 
-The `docker` provider is registered at image build time and is therefore already
+`42-devpod` registers the `docker` provider at image build time, so it is already
 DevPod's default provider, so it targets the local Docker daemon and needs no
 further setup. Enter the workspace from a shell:
 
@@ -245,8 +247,7 @@ Three DevPod defaults are changed for this template:
   falls back to opening VS Code and there is none to open in here. Pass
   `--ide vscode --open-ide=false` to `devpod up` if you want its server backend
   installed so that you can attach to the workspace later.
-- Telemetry, through the `DEVPOD_DISABLE_TELEMETRY` environment variable,
-  because the firewall blocks its endpoint anyway.
+- Telemetry (`TELEMETRY`), because the firewall blocks its endpoint anyway.
 - Git credential and ssh signature forwarding (`SSH_INJECT_GIT_CREDENTIALS`,
   `GIT_SSH_SIGNATURE_FORWARDING`), because both work by editing `~/.gitconfig`
   inside the workspace. Here that file is a symlink into `/dev_container_home`,

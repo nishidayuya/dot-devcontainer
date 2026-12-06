@@ -64,8 +64,9 @@ jobs:
           chmod 0755 "$HOME/.local/bin/devpod"
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
           "$HOME/.local/bin/devpod" provider add docker
-          # Same reasoning as in the Dockerfile: keep DevPod from rewriting the
-          # ~/.gitconfig that is shared with the host through /dev_container_home
+          # Same reasoning as in settings.d.example/42-devpod: keep DevPod from
+          # rewriting the ~/.gitconfig that is shared with the host through
+          # /dev_container_home
           "$HOME/.local/bin/devpod" context set-options \
             -o SSH_INJECT_GIT_CREDENTIALS=false \
             -o GIT_SSH_SIGNATURE_FORWARDING=false
@@ -103,5 +104,5 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           # Set dummy keys to see if the tools at least try to connect
           ANTHROPIC_API_KEY: "dummy"
-          # Same as in the Dockerfile: CI has no reason to report usage
+          # Same as in settings.d.example/42-devpod: CI has no reason to report usage
           DEVPOD_DISABLE_TELEMETRY: "true"
