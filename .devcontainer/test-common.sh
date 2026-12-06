@@ -68,6 +68,10 @@ cargo add anyhow
 cargo build
 cd -
 
+# Chromium is installed by 31-chromium/run_at_docker_build in the same way
+chromium --version
+chromedriver --version
+
 mise where git
 # The mise shims directory comes first in PATH, so plain "git" must resolve to
 # the mise-managed build instead of /usr/bin/git. hash -r drops any path this

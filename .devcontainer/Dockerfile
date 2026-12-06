@@ -13,7 +13,7 @@ FROM mcr.microsoft.com/devcontainers/base:debian-13
 # the last command of a pipeline, so a failed download would go unnoticed.
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 
-# Install git, gh, glab, Chromium, and other dependencies
+# Install git, gh, glab, and other dependencies
 # libssl-dev through libgdbm-dev are the libraries that settings.d.example/
 # 09-ruby builds Ruby against.
 RUN apt-get update && export DEBIAN_FRONTEND=noninteractive \
@@ -38,8 +38,6 @@ RUN apt-get update && export DEBIAN_FRONTEND=noninteractive \
     libgdbm-dev \
     dbus \
     kmod \
-    chromium \
-    chromium-driver \
     wget \
     && rm -rf /var/lib/apt/lists/*
 

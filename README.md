@@ -30,7 +30,7 @@ A Dev Container configuration template pre-installed with `mise`, featuring netw
   - `devpod` (DevPod CLI, with the built-in `docker` provider, through `42-devpod`)
   - `Claude Code` (through `16-anthropic`)
   - `Antigravity CLI` (through `21-antigravity`)
-  - `Chromium` & `Chromium Driver`
+  - `Chromium` & `Chromium Driver` (through `31-chromium`)
 
 ## Usage
 
@@ -151,6 +151,7 @@ The example settings are:
 | `20-google`                   | `allow_hosts`                        | Google APIs                                                       |
 | `21-antigravity`              | `allow_hosts`, `run_at_docker_build` | Antigravity CLI                                                   |
 | `30-debian`                   | `allow_hosts`                        | Debian package repositories                                       |
+| `31-chromium`                 | `run_at_docker_build`                | Chromium and Chromium Driver (`chromedriver`)                     |
 | `40-docker`                   | `allow_hosts`                        | Docker Hub                                                        |
 | `41-devcontainer-cli`         | `run_at_docker_build`                | Dev Container CLI (`devcontainer`)                                |
 | `42-devpod`                   | `run_at_docker_build`                | DevPod CLI (`devpod`)                                             |
