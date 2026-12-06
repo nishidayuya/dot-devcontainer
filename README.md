@@ -118,13 +118,13 @@ cp -Rp .devcontainer/settings.d.example/. .devcontainer/settings.d/
 A setting directory may hold any of the following executable scripts. A missing
 one is simply skipped.
 
-| Script                | When and where it runs                                     | What it is for                                                                                  |
-| --------------------- | ---------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| `allow_hosts`         | On start, inside the container                             | Print the hosts to allow through the firewall (see [Allowed hosts](#allowed-hosts)).            |
-| `allow_networks`      | On start, inside the container                             | Print the networks to allow through the firewall (see [Allowed networks](#allowed-networks)).   |
-| `initialize_command`  | Before the container is created, on the host               | Prepare something on the host. Stick to POSIX `sh`, since the host may be macOS.                |
-| `post_start_command`  | On start, inside the container, once the firewall is up    | Set something up in the running container.                                                      |
-| `run_at_docker_build` | While the image is built, as `vscode`                      | Install tools into the image. `sudo` is available, and the firewall does not apply yet.         |
+| Script                | When and where it runs                                  | What it is for                                                                                |
+| --------------------- | ------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `allow_hosts`         | On start, inside the container                          | Print the hosts to allow through the firewall (see [Allowed hosts](#allowed-hosts)).          |
+| `allow_networks`      | On start, inside the container                          | Print the networks to allow through the firewall (see [Allowed networks](#allowed-networks)). |
+| `initialize_command`  | Before the container is created, on the host            | Prepare something on the host. Stick to POSIX `sh`, since the host may be macOS.              |
+| `post_start_command`  | On start, inside the container, once the firewall is up | Set something up in the running container.                                                    |
+| `run_at_docker_build` | While the image is built, as `vscode`                   | Install tools into the image. `sudo` is available, and the firewall does not apply yet.       |
 
 It may also hold `dot.bashrc` and `dot.zshrc`, which interactive shells source
 (see [Customizing the shell](#customizing-the-shell)). They are sourced rather
@@ -138,30 +138,30 @@ ignored.
 
 The example settings are:
 
-| Directory                     | Scripts                              | What it enables                                                   |
-| ----------------------------- | ------------------------------------ | ----------------------------------------------------------------- |
-| `00-github`                   | `allow_hosts`, `post_start_command`  | GitHub, and its SSH host keys in `~/.ssh/known_hosts`             |
-| `01-cdn-fastly`               | `allow_hosts`                        | The Fastly CDN, which serves Debian, Rust and RubyGems            |
-| `02-gitlab`                   | `allow_hosts`                        | GitLab.com                                                        |
-| `09-ruby`                     | `allow_hosts`, `run_at_docker_build` | Ruby, installed with `mise`                                       |
-| `10-package-manager-rubygems` | `allow_hosts`                        | RubyGems                                                          |
-| `14-nodejs`                   | `allow_hosts`, `run_at_docker_build` | Node.js, installed with `mise`                                    |
-| `15-package-manager-npm`      | `allow_hosts`                        | npm                                                               |
-| `16-anthropic`                | `allow_hosts`, `post_start_command`, `run_at_docker_build` | Claude Code, and `claude update` on every start |
-| `20-google`                   | `allow_hosts`                        | Google APIs                                                       |
-| `21-antigravity`              | `allow_hosts`, `run_at_docker_build` | Antigravity CLI                                                   |
-| `30-debian`                   | `allow_hosts`                        | Debian package repositories                                       |
-| `31-chromium`                 | `run_at_docker_build`                | Chromium and Chromium Driver (`chromedriver`)                     |
-| `40-docker`                   | `allow_hosts`                        | Docker Hub                                                        |
-| `41-devcontainer-cli`         | `run_at_docker_build`                | Dev Container CLI (`devcontainer`)                                |
-| `42-devpod`                   | `run_at_docker_build`                | DevPod CLI (`devpod`)                                             |
-| `50-mise`                     | `allow_hosts`                        | `mise`                                                            |
-| `50-private-classA`           | `allow_networks`                     | `10.0.0.0/8` (see [Allowed networks](#allowed-networks))          |
-| `50-private-classB`           | `allow_networks`                     | `172.16.0.0/12`, including the host                               |
-| `50-private-classC`           | `allow_networks`                     | `192.168.0.0/16`                                                  |
-| `60-microsoft`                | `allow_hosts`                        | The Microsoft and GitHub container registries                     |
-| `70-git-scm`                  | `allow_hosts`, `run_at_docker_build` | A newer Git, built from source with `mise` and asdf-git, and Rust |
-| `80-rust`                     | `allow_hosts`, `run_at_docker_build` | Rust (`rustc` and `cargo`), installed with `mise`                 |
+| Directory                     | Scripts                                                    | What it enables                                                   |
+| ----------------------------- | ---------------------------------------------------------- | ----------------------------------------------------------------- |
+| `00-github`                   | `allow_hosts`, `post_start_command`                        | GitHub, and its SSH host keys in `~/.ssh/known_hosts`             |
+| `01-cdn-fastly`               | `allow_hosts`                                              | The Fastly CDN, which serves Debian, Rust and RubyGems            |
+| `02-gitlab`                   | `allow_hosts`                                              | GitLab.com                                                        |
+| `09-ruby`                     | `allow_hosts`, `run_at_docker_build`                       | Ruby, installed with `mise`                                       |
+| `10-package-manager-rubygems` | `allow_hosts`                                              | RubyGems                                                          |
+| `14-nodejs`                   | `allow_hosts`, `run_at_docker_build`                       | Node.js, installed with `mise`                                    |
+| `15-package-manager-npm`      | `allow_hosts`                                              | npm                                                               |
+| `16-anthropic`                | `allow_hosts`, `post_start_command`, `run_at_docker_build` | Claude Code, and `claude update` on every start                   |
+| `20-google`                   | `allow_hosts`                                              | Google APIs                                                       |
+| `21-antigravity`              | `allow_hosts`, `run_at_docker_build`                       | Antigravity CLI                                                   |
+| `30-debian`                   | `allow_hosts`                                              | Debian package repositories                                       |
+| `31-chromium`                 | `run_at_docker_build`                                      | Chromium and Chromium Driver (`chromedriver`)                     |
+| `40-docker`                   | `allow_hosts`                                              | Docker Hub                                                        |
+| `41-devcontainer-cli`         | `run_at_docker_build`                                      | Dev Container CLI (`devcontainer`)                                |
+| `42-devpod`                   | `run_at_docker_build`                                      | DevPod CLI (`devpod`)                                             |
+| `50-mise`                     | `allow_hosts`                                              | `mise`                                                            |
+| `50-private-classA`           | `allow_networks`                                           | `10.0.0.0/8` (see [Allowed networks](#allowed-networks))          |
+| `50-private-classB`           | `allow_networks`                                           | `172.16.0.0/12`, including the host                               |
+| `50-private-classC`           | `allow_networks`                                           | `192.168.0.0/16`                                                  |
+| `60-microsoft`                | `allow_hosts`                                              | The Microsoft and GitHub container registries                     |
+| `70-git-scm`                  | `allow_hosts`, `run_at_docker_build`                       | A newer Git, built from source with `mise` and asdf-git, and Rust |
+| `80-rust`                     | `allow_hosts`, `run_at_docker_build`                       | Rust (`rustc` and `cargo`), installed with `mise`                 |
 
 Rebuild the container after adding or changing a `run_at_docker_build` script.
 Only those scripts are part of the image build, so changing any other file in
