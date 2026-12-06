@@ -75,7 +75,7 @@ jobs:
         run: |
           dev_container_home="$HOME/dev_container_home"
           echo "DOT_DEVCONTAINER_HOME=$dev_container_home" >> "$GITHUB_ENV"
-          mkdir -p "$dev_container_home/.claude" "$dev_container_home/.gemini"
+          mkdir -p "$dev_container_home/.claude" "$dev_container_home/.codex" "$dev_container_home/.gemini"
           # Create dummy credential files to simulate web authentication
           echo '{"loggedIn": true, "dummy": true}' > "$dev_container_home/.claude/.credentials.json"
           echo '{}' > "$dev_container_home/.claude.json"

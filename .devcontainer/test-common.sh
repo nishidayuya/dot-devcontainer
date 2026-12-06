@@ -102,6 +102,8 @@ check_connectivity() {
 
 check_connectivity "https://antigravity.google/"
 check_connectivity "https://api.anthropic.com/"
+check_connectivity "https://api.openai.com/"
+check_connectivity "https://chatgpt.com/codex/install.sh"
 # The tools above were installed while the image was built, which the firewall
 # does not cover, so check that the hosts they are downloaded from are still
 # reachable for installing another version.
@@ -216,6 +218,13 @@ then
 else
   claude --no-session-persistence --print "Hello, World!" || echo "Claude prompt failed as expected with dummy credentials"
 fi
+
+# Codex CLI is installed by 65-codex/run_at_docker_build outside ~/.codex. CI
+# puts a .codex directory in DOT_DEVCONTAINER_HOME, which
+# link-dev-container-home.sh links in place of ~/.codex, so this also proves
+# that the symlink leaves the installed release alone.
+test -L "$HOME/.codex"
+codex --version
 
 # Check GitHub CLI connection
 gh version
